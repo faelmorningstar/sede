@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>SEDE: A Fúria do Folclore</title>
+<meta name="description" content="Jogo de luta 3D com personagens do folclore brasileiro. Iara, Saci, Boitatá e Mula sem cabeça contra a máquina que quer secar o mundo.">
+<meta property="og:title" content="SEDE: A Fúria do Folclore">
+<meta property="og:description" content="Jogo de luta 3D com personagens do folclore brasileiro. Iara, Saci, Boitatá e Mula sem cabeça contra a máquina que quer secar o mundo.">
+<link rel="icon" href="interface/simbolo-iara.webp">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Saira:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--fundo:#0d3b3e;--fundo2:#14555a;--tinta:#fff;--iara:#17b89a;--saci:#e3202b;--boitata:#ff8a1f;--mula:#ff5c9e;--ouro:#ffc531;--elecutror:#7a55ee;--madeira:#2b1810;--creme:#fff1cf}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#efe0c0;color:var(--tinta);font:16px/1.45 Saira,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,h2,h3,button,.nome,#tempo,#aviso,.combo{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+button{font-size:19px;color:var(--tinta);background:var(--fundo2);border:0;border-radius:6px;min-height:44px;padding:8px 18px;cursor:pointer;touch-action:manipulation}
+button:hover{filter:brightness(1.15)}button:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+
+.painel{position:fixed;background:#2b1810f5;color:var(--creme);padding:16px max(20px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+#menu,#placar,#fim,#pausa,#ajudaP,#toque{display:none}
+[data-tela=carregando] #carregando{display:block}#carregando{display:none;inset:auto 0 0 0}
+.trilho{height:10px;background:#120a06;border-radius:5px;overflow:hidden;margin-top:8px}.trilho i{display:block;height:100%;background:var(--ouro);transform:scaleX(0);transform-origin:left}
+/* ==== TELAS DE MENU. As peças são trocáveis: cada imagem aparece uma vez só, nestas quatro variáveis. Quadro de retrato novo? Só mudar --quadro. ==== */
+:root{--moldura:url(interface/moldura.webp);--quadro:url(interface/quadro.webp);--botao:url(interface/botao.webp);--botaoAceso:url(interface/botao-aceso.webp);--botaoFundo:url(interface/botao-fundo.webp);--luz:#5df2ea;--m:100px}
+/* botão: solto, aceso (escolhido, com o foco ou o mouse) e afundado (apertado), como nos três desenhos */
+.bot{--b:13px;color:var(--creme);background:none;border-radius:0;border:0 solid;border-image:var(--botao) 44 112 fill/var(--b) calc(var(--b)*2.55);min-height:48px;padding:4px calc(var(--b)*1.5);font-size:18px;text-shadow:0 1px 2px #1d1210,0 0 4px #1d1210}
+.bot[aria-pressed=true][data-op],.bot:hover:not(:disabled),.bot:focus-visible{border-image-source:var(--botaoAceso);filter:none;outline:none}.bot[data-op][aria-pressed=true]{color:#fff}.bot[data-op][aria-pressed=false]:not(:hover){filter:brightness(.72)}.bot:active:not(:disabled){border-image-source:var(--botaoFundo);transform:translateY(2px)}
+/* a seta aponta para o botão da vez */
+.bot{position:relative}.seta::before,#pausa .bot:hover::before,#pausa .bot:focus-visible::before,#fim .bot:hover::before,#fim .bot:focus-visible::before{content:"";position:absolute;right:calc(100% - 20px);top:50%;width:52px;aspect-ratio:345/203;transform:translateY(-50%);background:url(interface/seta.webp) center/contain no-repeat;animation:cutuca .6s infinite alternate ease-in-out;pointer-events:none}@keyframes cutuca{from{translate:-6px 0}}
+.principal{--b:18px;font-size:29px;min-height:70px;color:var(--ouro)}button:disabled{opacity:.5;cursor:default;filter:none}
+legend{float:left;width:100%;padding:0;margin-bottom:6px;font:800 18px/1 "Saira Condensed","Arial Narrow",sans-serif;color:var(--creme);text-shadow:0 1px 3px #1d1210,0 0 6px #1d1210}
+/* moldura com as carrancas: os cantos não esticam, só as ripas */
+.moldura{border:0 solid;padding:calc(var(--m)*.62) calc(var(--m)*.62) calc(var(--m)*.52);background:none;isolation:isolate}.moldura::before{content:"";position:absolute;z-index:-1;inset:calc(var(--m)*.25) calc(var(--m)*.2) calc(var(--m)*.1);background:radial-gradient(#57331f,#2b1810)}
+.moldura::after{content:"";position:absolute;inset:0;border:0 solid;border-image:var(--moldura) 205/var(--m);pointer-events:none}
+[data-tela=menu] #menu{display:block}
+#menu{position:fixed;inset:0;overflow:auto;touch-action:pan-y;scrollbar-width:none}#menu::after{content:"";position:fixed;inset:-4px;border:0 solid;border-image:var(--moldura) 205/var(--m);pointer-events:none}
+.mioloMenu{--c:min(118px,15.5vh);min-height:100%;display:grid;grid-template:auto 1fr auto/auto 1fr auto;gap:0 12px;padding:calc(var(--m)*.42)}
+.leitor{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#topo{grid-area:1/2;justify-self:center;text-align:center;margin-top:6px}#topo h1{line-height:0}#topo img{width:min(27vw,56vh);filter:drop-shadow(0 4px 5px #000a)}#topo p{width:fit-content;margin:-6px auto 0;position:relative;font:800 clamp(16px,1.7vw,28px)/1 "Saira Condensed","Arial Narrow",sans-serif;color:var(--creme);padding:10px 24px;border:0 solid;border-image:url(interface/placa.webp) 32 fill/11px;text-shadow:0 1px 3px #1d1210}
+#abertura{display:none;position:fixed;inset:0 0 90px;place-items:center;background:radial-gradient(#57331f,#1d1210)}#abertura img{width:min(70vw,640px)}[data-tela=carregando] #abertura{display:grid}
+/* cantos de madeira nos painéis: uma imagem só, com o seu canto espelhado nos quatro lados */
+#ladoQuem::after,#ladoRival::after{content:"";position:absolute;inset:-7px;border:0 solid;border-image:url(interface/cantos.webp) 128/var(--canto,54px);pointer-events:none}
+#ladoQuem,#ladoRival{position:relative;grid-row:1/3;align-self:center;padding:16px;background:#2b1810e0;border-radius:8px}#ladoQuem{grid-column:1;margin-left:calc(var(--m)*.12)}#ladoRival{grid-column:3;margin-right:calc(var(--m)*.12)}
+.op.cartas{display:grid;grid-template-columns:repeat(2,var(--c));gap:6px}
+.carta{--cor:var(--iara);position:relative;width:var(--c);height:var(--c);min-height:0;padding:0;overflow:hidden;border-radius:9px;background:radial-gradient(circle at 50% 40%,var(--cor),#2b1810 110%)}.carta.saci{--cor:#e0a070}.carta.boitata{--cor:#9dbb62}.carta.mula{--cor:#8d6fd8}.carta.elecutror{--cor:var(--elecutror)}
+.carta img{position:absolute;inset:7%;width:86%;height:86%;object-fit:cover}#ladoRival .carta:not(.elecutror) img{transform:scaleX(-1)}
+.carta::after{content:"";position:absolute;inset:0;border:0 solid;border-image:var(--quadro) 84/calc(var(--c)*.27)}.carta.elecutror::after{border-image:url(interface/quadro-cabos.webp) 100/calc(var(--c)*.37)}.carta.elecutror b{bottom:13%;z-index:2}.corrente{display:none;position:absolute;z-index:1;inset:13% 0 auto;aspect-ratio:362/178;background:url(interface/corrente.webp) center/100% 100%}.carta:disabled .corrente{display:block}
+.carta b{position:absolute;inset:auto 8% 8%;padding:3px 0;background:#1d1210d9;color:var(--creme);font-size:clamp(14px,calc(var(--c)*.16),19px)}.carta .simbolo{position:absolute;z-index:1;left:2%;top:2%;width:29%;height:29%}
+/* escolhido: aceso; os outros ficam na penumbra */
+.carta,.cena{transition:filter .15s}.carta[aria-pressed=false],.cena[aria-pressed=false]{filter:brightness(.8) saturate(.85)}.carta:hover:not(:disabled),.cena:hover{filter:brightness(1)}.carta[aria-pressed=true],.cena[aria-pressed=true]{filter:none;box-shadow:0 0 0 3px var(--luz),0 0 16px 3px var(--luz)}.carta[aria-pressed=true] b,.cena[aria-pressed=true] b{background:var(--creme);color:#2b1810}.carta:disabled{opacity:1;filter:none}.carta:disabled img{filter:grayscale(1) brightness(.5)}
+#mesa::before{content:"";position:absolute;left:50%;top:0;width:min(420px,60%);aspect-ratio:870/125;transform:translate(-50%,-80%);background:url(interface/divisor.webp) center/contain no-repeat;pointer-events:none}
+#mesa{position:relative;grid-area:3/1/4/4;display:flex;align-items:center;justify-content:center;gap:10px 30px;padding:12px 24px 10px;margin:8px calc(var(--m)*.1) 0;background:#2b1810e8;border-radius:8px}
+.regras{display:grid;gap:8px}.cena{position:relative;width:150px;height:116px;min-height:0;padding:0;overflow:hidden;border-radius:7px;background:#1d1210}.cena img{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);object-fit:cover}.cena::after{content:"";position:absolute;inset:0;border:0 solid;border-image:url(interface/placa.webp) 32/11px}.cena b{position:absolute;inset:auto 8px 8px;padding:3px 0;background:#1d1210d9;color:var(--creme);font-size:16px}
+
+fieldset{border:0;margin:0;padding:0}.op{clear:both;display:flex;gap:8px;flex-wrap:wrap}
+#chefe{grid-column:1/-1;display:flex;gap:8px;align-items:center}#chefeAviso{display:block}.recado{flex:1;font-size:14px;line-height:1.25;color:var(--creme)}#chefeTeste{font-size:14px;min-height:40px;background:none;color:var(--creme);text-decoration:underline;padding:6px 0;text-align:left}#arenaAviso{font:600 14px Saira,sans-serif}#fimAviso{margin:4px 0 0}
+.acoes{display:grid;gap:8px;margin-left:26px}
+[data-tela=luta] #placar,[data-tela=fim] #placar{display:block}
+#placar{position:fixed;inset:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) auto max(14px,env(safe-area-inset-left));pointer-events:none}
+.linha{display:grid;grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr);gap:10px;align-items:start;max-width:1400px;margin:auto}
+.lado{--cor:var(--iara)}.lado.saci{--cor:var(--saci)}.lado.boitata{--cor:var(--boitata)}.lado.mula{--cor:var(--mula)}.lado.elecutror{--cor:var(--elecutror)}
+/* BARRA DE VIDA: a moldura entalhada é uma imagem só, cortada em três: cabeça e ponta não esticam, só a ripa do meio. --h é a altura da peça inteira; o resto sai dela. */
+.lado{--h:74px}.vida{position:relative;height:var(--h)}#l1 .vida{transform:scaleX(-1)}
+.vida::after{content:"";position:absolute;inset:0;border:0 solid;border-image:url(interface/barra.webp) 0 180 0 250 fill/0 calc(var(--h)*1.011) 0 calc(var(--h)*1.404)}
+.oco{position:absolute;left:calc(var(--h)*.67);right:calc(var(--h)*.27);top:31%;bottom:30%;background:#1d1210;overflow:hidden;transform:skewX(-23.6deg)}
+/* a chefe tem barra própria, de metal e porcelana, com as ripas na mesma altura da de madeira. O símbolo dela já está na ponta, então não se repete ao lado do nome */
+.elecutror .vida::after{inset:calc(var(--h)*.039) 0 auto;height:calc(var(--h)*.921);border-image:url(interface/barra-elecutror.webp) 0 225 0 350 fill/0 calc(var(--h)*1.264) 0 calc(var(--h)*1.966)}.elecutror .oco{left:calc(var(--h)*.84);right:calc(var(--h)*.28)}#placar .elecutror .simbolo{display:none}
+.vida i,.vida em,.poder i{position:absolute;inset:0;transform-origin:right}.vida em{background:#fff0c4}.vida i{background:linear-gradient(#ffffff59,#fff0 45%,#00000040),var(--cor)}
+#l0 .poder i{transform-origin:left}
+.base{display:flex;gap:8px;align-items:center;margin:calc(var(--h)*-.13) 0 0 calc(var(--h)*.74)}#l1 .base{flex-direction:row-reverse;margin:calc(var(--h)*-.13) calc(var(--h)*.74) 0 0}.dados{min-width:0;flex:1}
+.simbolo{flex:none;width:52px;height:52px;background:center/contain no-repeat;filter:drop-shadow(0 2px 2px #0008)}.saci .simbolo{background-image:url(interface/simbolo-saci.webp)}.boitata .simbolo{background-image:url(interface/simbolo-boitata.webp)}.iara .simbolo{background-image:url(interface/simbolo-iara.webp)}.mula .simbolo{background-image:url(interface/simbolo-mula.webp)}.elecutror .simbolo{background-image:url(interface/simbolo-elecutror.webp)}
+.sob{display:flex;gap:10px;align-items:center;background:var(--madeira);color:var(--creme);border-radius:4px;padding:2px 10px;width:fit-content;max-width:100%}
+#l1 .sob{flex-direction:row-reverse;margin-left:auto}.nome{font-size:22px}.quem{font-size:14px}
+.pontos{flex:none;display:flex;gap:5px}.pontos span{width:14px;height:14px;border-radius:50%;border:2px solid var(--creme)}.pontos .ganho{background:var(--ouro)}
+.poder{position:relative;height:13px;width:min(260px,100%);background:#1d1210;border:2px solid #c9912f;outline:2px solid #1d1210;border-radius:3px;margin-top:6px;overflow:hidden}.poder i{background:var(--ouro)}
+#l1 .poder{margin-left:auto}#l1 .estado{margin-left:auto}.poder.cheio i{animation:pulsa .5s infinite alternate}@keyframes pulsa{to{background:#fff}}
+.recargas{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}#l1 .recargas{justify-content:flex-end}.recargas span{position:relative;overflow:hidden;font-size:13px;font-weight:600;line-height:1.3;color:var(--creme);background:#1d1210;border:1px solid #c9912f;border-radius:3px;padding:1px 7px}.recargas i{position:absolute;inset:0;background:#75492d;transform-origin:left}.recargas b{position:relative;font-weight:600}.recargas .espera b{opacity:.75}
+.estado{font-size:14px;font-weight:600;color:var(--creme);background:var(--madeira);width:fit-content;padding:0 8px;border-radius:3px;margin-top:6px}.estado:empty{visibility:hidden}
+#tempo{font-size:38px;color:var(--creme);display:grid;place-items:center;height:74px;border:0 solid;border-image:url(interface/tecla.webp) 34 fill/16px;text-shadow:0 2px 0 #1d1210;font-variant-numeric:tabular-nums}
+#pausar{pointer-events:auto;font-size:15px;min-height:44px;padding:4px 0;width:76px;margin-top:4px;background:var(--madeira);color:var(--creme);border:2px solid #c9912f}
+.combo{position:absolute;top:172px;left:6px;font-size:36px;color:#fff;-webkit-text-stroke:7px #1d1210;paint-order:stroke fill;opacity:0}#combo1{left:auto;right:6px}.combo.on{animation:combo 1s}@keyframes combo{0%{opacity:1;transform:scale(1.5)}15%{transform:none}75%{opacity:1}to{opacity:0}}
+#aviso{position:fixed;top:19%;left:0;right:0;text-align:center;font-size:clamp(42px,8vw,96px);color:#fff;-webkit-text-stroke:14px #0d3b3e;paint-order:stroke fill;opacity:0;pointer-events:none}
+#aviso.on{opacity:1;animation:chega .18s}#aviso.forte,#aviso.saci{-webkit-text-stroke-color:#8f0f18}#aviso.boitata{-webkit-text-stroke-color:#9a3a00}#aviso.mula{-webkit-text-stroke-color:#8a0f45}#aviso.elecutror{-webkit-text-stroke-color:#32168f}#aviso.iara{-webkit-text-stroke-color:#07645a}@keyframes chega{from{transform:scale(1.7);opacity:0}}
+/* o pé da tela escurece, para não aparecer onde o chão da arena acaba */
+[data-tela=fim] #placar::before,#menu::before{content:"";position:fixed;inset:55% 0 0;background:linear-gradient(#1d121000,#1d1210 60%);pointer-events:none}.mioloMenu{position:relative}
+[data-tela=fim] #fim{display:grid}#fim{inset:auto 0 12px;margin:auto;width:min(620px,calc(100% - 20px));gap:12px;justify-items:center}#fim section{display:flex;gap:14px;align-items:center}#fim .simbolo{width:74px;height:74px}#fim h2{font-size:clamp(30px,4vw,46px)}#fim .escolhas{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.pausa #pausa,.ajuda #ajudaP{display:block}#pausa,#ajudaP{inset:0;margin:auto;height:fit-content;max-height:100%}#pausa{width:min(400px,100%);z-index:2;text-align:center}#pausa button{display:block;width:100%;margin-top:7px}#pausa h2,#ajudaP h2{font-size:32px}
+#ajudaP{max-width:1000px;z-index:3;display:none}.ajuda #ajudaP{display:flex;flex-direction:column}.rolo{overflow:auto;touch-action:pan-y;padding-right:8px;scrollbar-color:#c9912f #2b1810}#ajudaP header{display:flex;justify-content:space-between;align-items:center;gap:12px}#comandos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px;margin:12px 0}
+#comandos h3{font-size:24px;padding:4px 10px;border-radius:4px;background:#07806c}#comandos .saci h3{background:#c21722}#comandos .boitata h3{background:#a84300}#comandos .mula h3{background:#a81755}#comandos .elecutror h3{background:#5230c8}#comandos .elecutror li{grid-template-columns:130px minmax(0,1fr)}#comandos ul{list-style:none;margin:8px 0 0;padding:0}#comandos li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:5px 0}
+kbd{font:600 15px Saira,sans-serif;background:var(--creme);color:#2b1810;border-radius:4px;padding:2px 8px;height:fit-content;width:fit-content}#comandos .golpe{width:56px;height:56px;border-radius:50%;box-shadow:0 0 0 2px #c9912f;justify-self:center}.nota{font-size:14px;margin:8px 0 0}.nota a{color:var(--ouro)}
+/* CONTROLES DO CELULAR (posições do esboço aprovado). --u é a régua: tudo cresce e encolhe junto com a altura da tela.
+   Cada botão tem centro (--cx, --cy) e raio (--r) em pontos do esboço, contados dentro da caixa #botoes. */
+#toque{--u:clamp(.74px,min(100vh/365,100vw/390),1.3px);position:fixed;inset:0;pointer-events:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+@supports(height:1dvh){#toque{--u:clamp(.74px,min(100dvh/365,100vw/390),1.3px)}}
+.toque[data-tela=luta] #toque{display:block}.toque #guias,.toque #verTeclas,.toque .soTecla,body:not(.toque) .soDedo{display:none!important}
+#direcional{pointer-events:auto;position:absolute;left:max(18px,env(safe-area-inset-left) + 6px);bottom:max(20px,env(safe-area-inset-bottom) + 6px);width:calc(136*var(--u));aspect-ratio:1;border-radius:50%;touch-action:none;background:url(interface/anel.webp) center/100%,radial-gradient(#5b3521,#2b1810 68%)}
+#direcional::before{content:"";position:absolute;inset:-26px;border-radius:50%}   /* folga invisível: o dedo pode errar um pouco */
+#direcional i{position:absolute;inset:0;margin:auto;width:calc(17*var(--u));height:calc(13*var(--u));background:#d9b77a;clip-path:polygon(50% 0,100% 100%,0 100%);transform:rotate(var(--g)) translateY(calc(-45*var(--u)))}
+#direcional .on{background:#fff1cf;filter:drop-shadow(0 0 4px #ffc93c);scale:1.25}
+#direcional b{position:absolute;inset:0;margin:auto;width:42%;height:42%;border-radius:50%;background:radial-gradient(circle at 38% 30%,#e0a45c,#9a5a2c 62%,#6b3a1c);box-shadow:0 2px 6px #000a,inset 0 0 0 2px #2b1810,inset 0 0 0 4px #c9912f;transform:translate(calc(var(--x,0)*var(--u)),calc(var(--y,0)*var(--u)))}
+#botoes{pointer-events:auto;position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));width:calc(203*var(--u));height:calc(253*var(--u));touch-action:none}
+#botoes button{pointer-events:none;position:absolute;min-height:0;padding:0;border-radius:50%;background:none;left:calc((var(--cx) - var(--r))*var(--u));top:calc((var(--cy) - var(--r))*var(--u));width:calc(2*var(--r)*var(--u));aspect-ratio:1;transition:transform .06s}
+[data-b=soco]{--cx:135;--cy:200;--r:50}[data-b=chute]{--cx:36;--cy:217;--r:34}[data-b=especial1]{--cx:43;--cy:136;--r:34}[data-b=especial2]{--cx:112;--cy:90;--r:34}[data-b=forte]{--cx:172;--cy:31;--r:31}
+/* celular deitado: as plaquinhas do rival ficariam embaixo do botão do golpe forte */
+.pausa #toque{visibility:hidden}#comandos .golpe+span{align-self:center}
+@media(orientation:landscape){.toque #l1 .recargas{display:none}}
+/* o desenho do golpe: a tira tem 8 quadros em fila, --n diz qual aparece */
+.golpe{background:var(--tira) calc(var(--n)*100%/7) 0/800% 100%}.iara{--tira:url(interface/golpes-iara.webp)}.saci{--tira:url(interface/golpes-saci.webp)}.boitata{--tira:url(interface/golpes-boitata.webp)}.mula{--tira:url(interface/golpes-mula.webp)}
+#botoes .golpe{position:absolute;inset:7%;border-radius:50%}
+/* recarga: por baixo o desenho apagado; por cima o mesmo desenho aceso, que sobe como água num copo (--c vai de 0 a 1) */
+#botoes .apagado{filter:brightness(.34) saturate(.5)}#botoes .aceso{clip-path:inset(calc(100% - var(--c,1)*100%) 0 0 0)}
+#botoes button::after{content:"";position:absolute;inset:0;border-radius:50%;background:url(interface/anel.webp) center/100%}
+#botoes .carrega::after,#botoes .fora::after{filter:brightness(.6)}#botoes .fora .aceso{opacity:0}
+#botoes .volta .aceso{animation:volta .4s}@keyframes volta{0%{filter:brightness(2.4)}}
+#botoes .cheio{box-shadow:0 0 0 2px #ffc93c,0 0 16px 5px #ffc93c}
+#botoes .ap{transform:scale(.9)}#botoes .ap .aceso{filter:brightness(1.4)}
+#botoes button b{position:absolute;z-index:2;left:50%;bottom:-3px;transform:translateX(-50%);width:max-content;max-width:calc(86*var(--u));font-size:13px;line-height:1.02;color:var(--creme);background:#1d1210e6;border-radius:4px;padding:2px 6px;opacity:0;transition:opacity .25s}
+#botoes.nomes b,#botoes button.usou b{opacity:1}
+#virar{display:none;position:fixed;inset:0;z-index:2;place-content:center;justify-items:center;gap:14px;text-align:center;background:#1d1210f2;color:var(--creme);padding:24px}.virar #virar{display:grid}#virar h2{font-size:32px}#virar p{margin:0;max-width:300px}
+#virar i{width:58px;height:102px;border:4px solid #c9912f;border-radius:12px;background:#5b3521;animation:vira 2.4s infinite}@keyframes vira{0%,20%{transform:none}55%,85%{transform:rotate(-90deg)}}
+/* guia de teclas: a legenda dos golpes no pé da tela */
+#guias{position:fixed;inset:auto 0 0 0;display:none;gap:10px 28px;justify-content:center;padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#1d1210d9;color:var(--creme);pointer-events:none}
+[data-tela=luta] #guias{display:flex}.semGuia #guias,.pausa #guias{display:none!important}
+.guia{--cor:var(--iara);align-content:flex-start;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.guia.saci{--cor:var(--saci)}.guia.boitata{--cor:var(--boitata)}.guia.mula{--cor:var(--mula)}
+[data-modo=dois] .guia{flex:1 1 0}[data-modo=dois] #guia0{justify-content:flex-start}[data-modo=dois] #guia1{justify-content:flex-end}
+.tecla{display:inline-flex;align-items:center;font-size:15px;line-height:1.2;white-space:nowrap}.tecla small{font-size:13px;padding-right:4px}
+/* o quadro da plaquinha é desenhado por cima (::after); por baixo dele a madeira (i) cresce enquanto o poder recarrega */
+.placa{position:relative;display:grid;place-items:center;height:36px;padding:0 12px 0 13px;margin-left:-4px;background:#1d1210;border-radius:5px}.placa i{position:absolute;inset:4px;background:url(interface/placa.webp) center/130% 200%;transform-origin:left}
+.placa::after{content:"";position:absolute;inset:0;border:0 solid;border-image:url(interface/placa.webp) 32/9px}.placa b{position:relative;font-weight:600;text-shadow:0 1px 2px #1d1210,0 0 3px #1d1210}
+.tecla kbd{position:relative;z-index:1;display:grid;place-items:center;font:800 19px/1 "Saira Condensed","Arial Narrow",sans-serif;height:40px;min-width:40px;padding:0 9px;box-sizing:border-box;color:var(--creme);background:none;border-radius:0;border:0 solid;border-image:url(interface/tecla.webp) 34 fill/9px;text-shadow:0 1px 0 #1d1210,0 0 3px #1d1210}
+.tecla.espera b{color:#d9c39a}.tecla.espera kbd{filter:brightness(.6)}.tecla.pronto .placa{box-shadow:0 0 0 2px var(--ouro),0 0 12px 2px var(--ouro)}.tecla.pronto i{filter:brightness(1.35) saturate(1.5)}.defesa{gap:3px}
+.tecla.usou{animation:usou .45s}@keyframes usou{0%,45%{filter:brightness(1.9);transform:translateY(-4px)}}
+@media(max-width:760px){.quem{display:none}.linha{grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);gap:7px}#pausar{width:60px}#tempo{font-size:32px}.nome{font-size:19px}.lado{--h:52px}.simbolo{width:36px;height:36px}.base{gap:5px}#tempo{height:58px}.sob{padding:1px 7px;gap:6px}.estado{font-size:13px}}
+@media(pointer:coarse){#l0 .recargas{display:none}}
+@media(max-width:760px){.recargas span{font-size:13px;padding:0 5px}}
+@media(max-width:1400px){.guia{gap:4px}#guias{padding-left:6px;padding-right:6px}.tecla{font-size:14px}.tecla kbd{font-size:17px;height:36px;min-width:34px;padding:0 7px}.placa{height:32px;padding:0 9px 0 11px}.placa::after{border-image-width:8px}}
+@media(max-width:1100px){.tecla{font-size:13px}}
+@media(max-height:480px){.lado{--h:54px}.simbolo{width:40px;height:40px}#tempo{height:56px;font-size:30px}button{font-size:17px}.combo{top:104px}.poder{margin-top:5px;height:10px}}
+/* menu em telas menores: primeiro aperta, depois empilha (celular em pé) */
+@media(max-width:1180px){#mesa{gap:10px 16px;padding:10px 12px}.cena{width:116px;height:104px}.cena b{font-size:14px;inset:auto 7px 7px}.bot{font-size:16px}.principal{font-size:25px}}
+@media(max-height:620px){:root{--m:70px}.cena{height:84px}.regras{gap:4px}.bot{--b:11px;min-height:44px}.principal{--b:14px;min-height:56px}}
+@media(max-height:480px){:root{--m:46px}.mioloMenu{--c:min(66px,17vh);padding:18px 20px}legend{font-size:15px;margin-bottom:3px}#topo{margin:5px 0 0}#topo p{font-size:14px;padding:6px 14px;margin-top:-4px;border-image-width:7px}#topo img{width:150px}#ladoQuem,#ladoRival{--canto:30px}#mesa::before{width:200px}.seta::before{display:none}.acoes{margin:0}#ladoQuem,#ladoRival{padding:5px;grid-row:1/3}.recado,#chefeTeste{font-size:13px}#ladoRival .cartas{grid-template-columns:repeat(3,var(--c))}#chefe{display:contents}.recado{grid-column:1/-1;display:flex;gap:8px;align-items:center;line-height:1.1}#chefeTeste{min-height:34px;padding:2px 0}.regras .op{flex-wrap:nowrap}#mesa{padding:5px 8px;gap:5px 10px;margin-top:4px}#mesa legend{position:absolute;clip-path:inset(50%)}.cena{width:102px;height:92px}.cena b{font-size:13px;line-height:1;padding:3px 4px}.bot{--b:9px;font-size:15px;padding:3px 12px}.principal{font-size:22px;min-height:46px}#pausa{width:min(620px,100%)}#pausa button{display:inline-block;width:48%;margin:4px .5%}#fim{gap:6px;width:min(560px,100%);inset:auto 0 2px}#fim .simbolo{width:44px;height:44px}#fim h2{font-size:26px}}
+@media(max-height:480px) and (max-width:760px){.mioloMenu{--c:min(58px,17vh)}.cena{width:74px}.bot{padding:3px 8px;font-size:14px}.op{gap:5px}#ajuda{width:104px;line-height:1}}
+/* tela grande: tudo cresce junto */
+@media(min-width:1600px) and (min-height:860px){:root{--m:140px}.mioloMenu{--c:min(165px,15.5vh)}legend{font-size:23px}.recado,#chefeTeste{font-size:17px}.cena{width:210px;height:160px}.cena b{font-size:20px}#menu .bot{--b:17px;font-size:23px;min-height:62px}#menu .principal{--b:23px;font-size:38px;min-height:92px}}
+@media(max-width:760px) and (orientation:portrait){:root{--m:54px}.mioloMenu{--c:min(19vw,88px);grid-template:auto minmax(150px,1fr) auto auto auto/1fr;padding:26px 24px;gap:6px}#topo{grid-area:1/1;margin-top:4px}#topo img{width:160px}#topo p{font-size:15px;padding:6px 14px;margin-top:-4px;border-image-width:7px}#ladoQuem,#ladoRival{--canto:34px}#mesa::before,.seta::before{display:none}#ladoQuem,#ladoRival{grid-column:1;margin:0;padding:6px;justify-self:stretch}#ladoQuem{grid-row:3}#ladoRival{grid-row:4}.op.cartas{grid-template-columns:repeat(4,var(--c));justify-content:space-between;gap:6px 0}.carta b{font-size:14px;inset:auto 4% 5%}#mesa{grid-area:5/1;margin:0;padding:6px;flex-direction:column;align-items:stretch;gap:6px}.cenas .op{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.cena{width:100%;height:76px}.cena b{font-size:13px;line-height:1;padding:3px 4px}legend{font-size:16px;margin-bottom:4px}.regras .op{flex-wrap:nowrap}.regras .bot{flex:1;padding:4px 6px}.acoes{margin:0;grid-template-columns:1fr 1fr;align-items:center;position:sticky;bottom:22px;z-index:2;background:#2b1810}.bot{--b:11px;font-size:16px;min-height:44px}.principal{--b:14px;font-size:24px;min-height:58px}#fim{inset:auto 0 6px}#ajudaP{max-height:100%}}
+@media(min-width:761px) and (min-height:481px){#l0 .estado{margin-left:calc(var(--h)*.74)}#l1 .estado,#l1 .recargas{margin-right:calc(var(--h)*.74)}}
+/* celular em pé: o medalhão desce para baixo da carranca, para sobrar largura para o nome */
+@media(max-width:480px){.elecutror .vida::after{border-image-slice:0 215 0 245 fill;border-image-width:0 calc(var(--h)*1.208) 0 calc(var(--h)*1.376)}#l0 .base,#l1 .base{margin:2px 0 0}.simbolo{width:34px;height:34px}.nome{font-size:17px}.pontos{gap:3px}.pontos span{width:9px;height:9px}.sob{gap:5px;padding:1px 6px}.dados{flex:0 1 auto}}
+@media(prefers-reduced-motion:reduce){.tecla.usou,#virar i,.poder.cheio i,#aviso.on,.bot::before{animation:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body data-tela="carregando">
+<canvas id="tela" aria-label="Arena de luta em 3D"></canvas>
+<div id="abertura"><img src="interface/logo.webp" alt="SEDE"></div>
+<div id="carregando" class="painel"><h2>Preparando a luta</h2><div id="cargaTexto" role="status">Carregando os lutadores</div><div class="trilho"><i id="carga"></i></div></div>
+<div id="menu"><div class="mioloMenu">
+  <!-- subtítulo do jogo, confirmado pelo Rafael em 27/12/2026 -->
+  <div id="topo"><h1><img src="interface/logo.webp" alt="SEDE"></h1><p>A Fúria do Folclore</p></div><span id="titulo" class="leitor"></span>
+  <fieldset id="ladoQuem"><legend id="quemRotulo">Você luta com</legend><div class="op cartas"><button class="carta iara" data-op="quem" data-v="iara"><img src="interface/retrato-iara.webp" alt=""><span class="simbolo"></span><b>Iara</b></button><button class="carta saci" data-op="quem" data-v="saci"><img src="interface/retrato-saci.webp" alt=""><span class="simbolo"></span><b>Saci</b></button><button class="carta boitata" data-op="quem" data-v="boitata"><img src="interface/retrato-boitata.webp" alt=""><span class="simbolo"></span><b>Boitatá</b></button><button class="carta mula" data-op="quem" data-v="mula"><img src="interface/retrato-mula.webp" alt=""><span class="simbolo"></span><b>Mula</b></button></div></fieldset>
+  <fieldset id="ladoRival"><legend id="rivalRotulo">Contra</legend><div class="op cartas"><button class="carta iara" data-op="rival" data-v="iara"><img src="interface/retrato-iara.webp" alt=""><span class="simbolo"></span><b>Iara</b></button><button class="carta saci" data-op="rival" data-v="saci"><img src="interface/retrato-saci.webp" alt=""><span class="simbolo"></span><b>Saci</b></button><button class="carta boitata" data-op="rival" data-v="boitata"><img src="interface/retrato-boitata.webp" alt=""><span class="simbolo"></span><b>Boitatá</b></button><button class="carta mula" data-op="rival" data-v="mula"><img src="interface/retrato-mula.webp" alt=""><span class="simbolo"></span><b>Mula</b></button><span id="chefe"><button class="carta elecutror" id="chefeBotao" disabled data-op="rival" data-v="elecutror"><img src="interface/retrato-elecutror.webp" alt=""><i class="corrente"></i><span class="simbolo"></span><b>Elecutror</b></button><span class="recado"><span id="chefeAviso" role="status"></span></span></span></div></fieldset>
+  <div id="mesa">
+    <fieldset class="cenas"><legend>Cenário <span id="arenaAviso" role="status"></span></legend><div class="op"><button class="cena" data-op="arena" data-v="cordel"><img src="interface/cena-cordel.webp" alt=""><b>Deserto de cordel</b></button><button class="cena" data-op="arena" data-v="floresta"><img src="interface/cena-floresta.webp" alt=""><b>Vitórias-régias</b></button><button class="cena" data-op="arena" data-v="earthcorp"><img src="interface/cena-earthcorp.webp" alt=""><b>Sala do tanque</b></button></div></fieldset>
+    <div class="regras">
+      <fieldset id="modos"><legend>Modo</legend><div class="op"><button class="bot" data-op="modo" data-v="sozinho">Computador</button><button class="bot" data-op="modo" data-v="dois">Dois jogadores</button></div></fieldset>
+      <fieldset id="niveis"><legend>Dificuldade</legend><div class="op"><button class="bot" data-op="nivel" data-v="facil">Fácil</button><button class="bot" data-op="nivel" data-v="normal">Normal</button><button class="bot" data-op="nivel" data-v="dificil">Difícil</button></div></fieldset>
+    </div>
+    <div class="acoes"><button id="lutar" class="bot principal seta">Lutar</button><button id="ajuda" class="bot">Comandos e créditos</button></div>
+  </div>
+</div></div>
+<div id="placar"><div class="linha">
+  <div class="lado" id="l0"><div class="vida"><div class="oco"><em></em><i></i></div></div><div class="base"><span class="simbolo"></span><div class="dados"><div class="sob"><span class="nome"></span><span class="quem"></span><span class="pontos"><span></span><span></span></span></div><div class="poder"><i></i></div></div></div><div class="recargas"></div><div class="estado"></div></div>
+  <div><div id="tempo">60</div><button id="pausar">Pausar</button></div>
+  <div class="lado" id="l1"><div class="vida"><div class="oco"><em></em><i></i></div></div><div class="base"><span class="simbolo"></span><div class="dados"><div class="sob"><span class="nome"></span><span class="quem"></span><span class="pontos"><span></span><span></span></span></div><div class="poder"><i></i></div></div></div><div class="recargas"></div><div class="estado"></div></div>
+</div><div class="combo" id="combo0"></div><div class="combo" id="combo1"></div></div>
+<div id="aviso" role="status"></div>
+<div id="guias"><div id="guia0" class="guia"></div><div id="guia1" class="guia" hidden></div></div>
+<!-- um botão por golpe; jogo.js escolhe o desenho e o nome conforme o lutador -->
+<div id="toque"><div id="direcional"><i data-d="cima" style="--g:0deg"></i><i data-d="dir" style="--g:90deg"></i><i data-d="baixo" style="--g:180deg"></i><i data-d="esq" style="--g:270deg"></i><b></b></div>
+<div id="botoes"><button data-b="especial1"><span class="golpe apagado"></span><span class="golpe aceso"></span><b></b></button><button data-b="especial2"><span class="golpe apagado"></span><span class="golpe aceso"></span><b></b></button><button data-b="forte"><span class="golpe apagado"></span><span class="golpe aceso"></span><b></b></button><button data-b="chute"><span class="golpe apagado"></span><span class="golpe aceso"></span><b></b></button><button data-b="soco"><span class="golpe apagado"></span><span class="golpe aceso"></span><b></b></button></div></div>
+<div id="virar" role="dialog" aria-label="Vire o celular"><i></i><h2>Vire o celular</h2><p>A luta espera por você. Deitado, os botões ficam embaixo dos polegares.</p><button id="assimMesmo" class="bot">Jogar em pé mesmo</button></div>
+<div id="fim" class="painel moldura"><section><span class="simbolo"></span><div><h2 id="vencedor"></h2><p id="fimAviso"></p></div></section><div class="escolhas"><button id="revanche" class="bot principal">Revanche</button><button id="irChefe" class="bot principal" hidden>Enfrentar a Elecutror</button><button id="trocar" class="bot">Trocar opções</button></div></div>
+<div id="pausa" class="painel moldura" role="dialog" aria-label="Pausa"><h2>Pausa</h2><button id="continuar" class="bot principal">Continuar</button><button id="ajudaPausa" class="bot">Comandos</button><button id="som" class="bot" aria-pressed="true">Som ligado</button><button id="verTeclas" class="bot" aria-pressed="true">Teclas na tela: sim</button><button id="recomecar" class="bot">Recomeçar</button><button id="sair" class="bot">Sair para o menu</button><p class="nota" id="fps"></p></div>
+<div id="ajudaP" class="painel moldura" role="dialog" aria-label="Comandos e créditos"><header><h2>Comandos</h2><button id="fechaAjuda" class="bot">Fechar</button></header><div class="rolo">
+<p class="soDedo">Direcional: para os lados anda, para cima pula, para baixo agacha. O desenho de cada botão mostra o golpe que vai sair, e muda quando você pula ou segura o direcional para o lado. Botão escuro está recarregando: ele acende de baixo para cima até ficar pronto. Repetir o mesmo golpe três vezes ou mais deixa ele cada vez mais fraco. Variar devolve a força.</p>
+<p class="soTecla">As teclas de cada golpe ficam no pé da tela durante a luta (dá para esconder na pausa). Cada poder precisa recarregar antes de sair de novo, e a plaquinha dele enche até ficar pronta. Repetir o mesmo golpe três vezes ou mais deixa ele cada vez mais fraco. Variar devolve a força.</p>
+<p>Defender é segurar a direção contrária ao rival. Dois toques rápidos numa direção dão uma arrancada. Soco que acerta pode emendar em outro soco ou em chute, e chute em poder: aperte o próximo enquanto o primeiro ainda está no ar.</p>
+<div id="comandos"></div>
+<h2>Créditos</h2>
+<p class="nota">Corpo base da Iara: <a href="https://sketchfab.com/3d-models/woman-bc07f14a40a84236b0a9d4b3bcdb751a">"Woman", de joudni (Sketchfab)</a>, licença <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY 4.0</a>. Mudanças: músculos, malha, short, cores, pintura própria de ondas, cabelo, conchas, pérolas, esqueleto e animações. Corpo base do Saci e da Elecutror: MakeHuman Community (CC0). Peças dos cenários geradas com <a href="https://www.meshy.ai">Meshy (meshy.ai)</a>, CC BY 4.0, modificadas: mais leves, pintadas e iluminadas. Desenho em 3D: three.js (MIT).</p></div></div>
+<script type="module" src="jogo.js"></script>
+</body>
+</html>
