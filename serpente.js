@@ -67,8 +67,8 @@ export class Serpente extends Magma {
   queima(x, z, r = .34, dur = .8) { this.poca(x, z, r, dur, .06); for (let i = 0; i < 6; i++) { const a = this.sorte() * 6.28, q = r * .7 * this.sorte(); this.brasa({ x: x + Math.cos(a) * q, y: .05, z: z + Math.sin(a) * q }, [0, .5 + this.sorte() * .8, 0], .09 + this.sorte() * .07, .35 + this.sorte() * .3, 1.2, 1); } }
   // ---------- o que acontece quando acerta ----------
   acerta(e, golpe) {
-    const p = { x: e.x, y: e.y, z: .3 }; this.explode({ ...p, z: .2 }, Math.min(1.5, .35 + e.forca * .065)); this.anel(p, golpe === 'soco' ? .75 : golpe === 'chute' ? 1.05 : 1.35, golpe === 'soco' ? .24 : .32);
-    if (golpe === 'soco') return; this.anel({ x: e.x, z: 0 }, 1.3, .4, true); this.queima(e.x, .05, .45, .8);
+    const leve = golpe === 'soco' || golpe === 'soco2', p = { x: e.x, y: e.y, z: .3 }; this.explode({ ...p, z: .2 }, Math.min(1.5, .35 + e.forca * .065)); this.anel(p, leve ? .75 : golpe === 'chute' ? 1.05 : 1.35, leve ? .24 : .32);
+    if (leve) return; this.anel({ x: e.x, z: 0 }, 1.3, .4, true); this.queima(e.x, .05, .45, .8);
   }
   // ---------- bola e ciclone ----------
   projetil(p) {
@@ -89,12 +89,21 @@ export class Serpente extends Magma {
     const passou = q => ant < q && T >= q, V = o => b.nome[o].getWorldPosition(new THREE.Vector3()), osso = i => V('coluna_' + String(i).padStart(2, '0')), treme = v => { this.tremor = Math.max(this.tremor, v); }, alto = (p, y) => [p.x, p.y + y, p.z];
     // os olhos soltam fagulhas o tempo todo, e labaredas quando ele ataca
     if (!c.sob) for (const o of b.olhos) for (let i = Math.floor(dt * (golpe ? 70 : 38) + s()); i > 0; i--) { const p = b.nome.cabeca.localToWorld(o.clone()); if (p.y > .1) this.brasa({ x: p.x + (s() - .5) * .16, y: p.y + .08 + s() * .1, z: p.z + (s() - .5) * .1 }, [(s() - .5) * .5 - L * .3, .7 + s() * .8, (s() - .5) * .3], .014 + s() * .018, golpe ? .4 : .7, 1.6, 0); }
-    if (!golpe) return; const cab = V('cabeca'), boca = V('lingua_1');
+    if (!golpe) return; const cab = V('cabeca'), boca = V('lingua_1'); const D = Math.min(3, Math.max(1, (rival.x - c.x) * L)), alvo = c.x + L * D;
     const cabeca = id => this.rastro(id + c.quem, [alto(cab, -.05), alto(cab, .62)]);
     if (n === 'soco') { if (T > .06 && T < .34) cabeca('cabeca'); if (passou(.12)) { const d = Math.min(Math.abs(rival.x - c.x), 2.6); this.presas({ x: c.x + L * Math.max(1.55, d - .05), y: Math.max(.9, boca.y - .22) }, L, .74); treme(.03); } if (passou(.2)) this.jorro({ x: boca.x + .3 * L, y: boca.y, z: .3 }, { x: .5 * L, y: .5, z: .2 }, 12, 2.6, .09, .3, 1, .5); }
-    else if (n === 'chute') {
-      if (T > .1 && T < .74) { const p = osso(0), q = osso(5); this.rastro('rabo', [alto(p, -.14), alto(p.clone().lerp(q, .25), .46)]); if (p.y < .9 && s() < dt * 26) this.queima(p.x, p.z, .3, .75); if (s() < dt * 40) this.terra(p.x, p.z, 2, 1.8, .15); }
-      if (passou(.27)) { this.roda(c.x + .3 * L, 0, 2.3, .5, .55); treme(.05); }
+    // MÉDIO: o bote de lado é uma mordida mais larga; a rabada vem com o rabo em chamas
+    else if (n === 'chute1') { if (T > .06 && T < .3) cabeca('cabeca'); if (passou(.12)) { this.presas({ x: c.x + L * Math.max(1.55, D - .1), y: 1.35 }, L, .9); treme(.04); } if (passou(.2)) { this.jorro({ x: boca.x + .3 * L, y: boca.y, z: .3 }, { x: .5 * L, y: .5, z: .2 }, 12, 2.6, .09, .3, 1, .5); this.anel({ x: alvo, y: 1.35, z: .3 }, .75, .24); } }
+    else if (n === 'chute2') {
+      if (T > .05 && T < .5) { const p = osso(0), a = b.rabo || p; for (let i = Math.floor(dt * 960 + s()), k = 0; k < i; k++) { const o = a.clone().lerp(p, k / i).lerp(osso(Math.floor(s() * 9)), s() * .5); this.brasa(o, [(s() - .5) * .6, .7, (s() - .5) * .6], .13 * (.5 + s() * .9), .2, 1.6, 1); } this.rastro('rabo', [alto(osso(5), 0), alto(p, .2)]); b.rabo = p; } else b.rabo = null;
+      if (passou(.315)) { const x = c.x + L * Math.min(2.4, Math.max(1.5, D)); this.explode({ x, y: .8, z: .2 }, 1.6); this.anel({ x, y: .9, z: .3 }, 1.4, .32); this.anel({ x, z: 0 }, 1.7, .4, true); this.cratera(x, .1, 1.4, 1.2); this.queima(x, .05, .55, 1); this.roda(x, 0, 1.3, .45, .7); treme(.12); }
+    }
+    // COMBO DO LEVE: a cauda vem reta para a frente; depois entra no solo e sai embaixo do rival
+    else if (n === 'soco2') { const p = osso(0); if (T > .06 && T < .26 && p.y > .1) this.rastro('rabo', [alto(p, -.12), alto(p.clone().lerp(osso(5), .25), .22)]); if (passou(.185)) { this.explode(p, .7); this.anel({ x: p.x, y: 1.15, z: .3 }, .8, .26); treme(.04); } }
+    else if (n === 'soco3') { const x = c.mira, p = osso(0);
+      if (passou(.09)) { this.terra(x - .4 * L, .3, 30, 3, .3); this.buraco(x - .35 * L, .35, .8, .9); treme(.06); } if (T > .1 && T < .27) this.terra(x - .1 * L, .2, Math.floor(dt * 180 + s()), 2, .3);
+      if (passou(.265)) { this.cratera(x, .1, 1.5, 1.3); this.jato(x + .05 * L, -.1, 1.9, .5); this.anel({ x, z: 0 }, 1.7, .45, true); this.terra(x, .1, 46, 4, .4); treme(.12); }
+      if (T > .27 && T < .48) this.brasa(p, [(s() - .5) * 2, 1.5, (s() - .5) * 2], .09, .35, 1.4, 1); if (passou(.6)) this.terra(x - .3 * L, .2, 16, 2, .3);
     } else if (n === 'aereo') { if (T > .05) { cabeca('cabeca'); for (let i = 0; i < 3; i++) this.brasa({ x: cab.x + (s() - .5) * .5, y: cab.y + .1 + s() * .3, z: cab.z + (s() - .5) * .5 }, [-L * 1.6, 1.4, 0], .07 + s() * .05, .22, 1, 1); } }
     else if (n === 'especial1') {
       // junta o fogo na boca antes de cuspir: dá para ver que vem coisa grande

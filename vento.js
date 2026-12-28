@@ -79,6 +79,14 @@ export class Vento {
     if (c.escondido) return;
     if (n === 'soco') { if (q >= 3 && q < 12) this.rastro('mao', ...mao('l', -.6), .13); if (passou(5)) this.lamina(P('hand_l').add(V(L * .05, .05, .1)), L, .8); }
     else if (n === 'chute') { const pe = P('foot_l'), b = P('ball_l'); if (q >= 5 && q < 18) this.rastro('pe', b.clone().add(b.clone().sub(pe).multiplyScalar(.9)), pe.clone().lerp(P('calf_l'), .35), .17); if (passou(10)) this.espiral(b.x + L * .12, .05, .55, 1.5); }
+    // os elos dos combos: os mesmos efeitos do vídeo aprovado
+    else if (/^(soco|chute)[23]$/.test(n)) {
+      const pe = P('foot_l'), b = P('ball_l'), rpe = k => this.rastro('pe' + n, b.clone().add(b.clone().sub(pe).multiplyScalar(k)), pe.clone().lerp(P('calf_l'), .06), .11);
+      if (n === 'soco2') { if (q > 4 && q < 17) rpe(.9); if (passou(3)) { this.onda(c.x, .1, 0, 1.1, .35); this.po(12, c.x, 0, 1.8); } }
+      else if (n === 'soco3') { if (q > 4 && q < 12) this.rastro('punho', ...mao('r', -.7), .13); if (passou(3)) this.onda(c.x, .2, 0, .9, .3); if (passou(10)) this.rajada(P('hand_r').add(V(L * .5, 0, 0)), L, .9); }
+      else if (n === 'chute2') { if (q > 5 && q < 18) rpe(.9); if (passou(3)) { this.onda(c.x, .08, 0, 1.2, .35); this.po(10, c.x, 0, 1.8); } }
+      else { if (q > 8 && q < 22) rpe(1); if (passou(7)) { this.onda(c.x, .06, 0, 1.5, .4); this.po(18, c.x, 0, 2.4); } if (passou(12)) this.espiral(c.x + L * 1.2, -.25, .7, 2.3); if (passou(33)) { this.onda(c.x, .06, 0, 1, .3); this.po(10, c.x, 0, 1.6); } }
+    }
     else if (n === 'voadora') { if (q >= 6) { const b = P('foot_l'); this.broca(b, b.clone().sub(P('calf_l')).normalize(), 1.05); } u.ar = true; }
     else if (n === 'especial1' || n === 'sumico') { const a = n === 'sumico' ? 26 : 12; if (q >= a && q < 40) { for (const l of 'lr') this.rastro('g' + l, ...mao(l, -1.4), .14); if (this.sorte() < .6) this.folhas(2, c.x, c.y + 1.2, 0, (this.sorte() - .5) * 6, 1.6, 1.2); if (q % 5 === 0 && antes !== q) this.po(6, c.x, 0, 1.8); } if (passou(a + 1)) this.onda(c.x, .5, 0, 1.25, .45); if (passou(a + 9)) this.onda(c.x, 1.15, 0, 1.3, .4); }
     else if (n === 'especial2') { if (passou(14)) { const p = P('hand_l').lerp(P('hand_r'), .5); this.onda(p.x + L * .15, p.y, p.z, .5, .3, false); } }

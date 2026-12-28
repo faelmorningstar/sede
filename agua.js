@@ -124,6 +124,7 @@ export class Agua {
   }
   coroa(x) { const m = new THREE.Mesh(this.geo.coroa, matCoroa()); m.position.set(x, 0, 0); m.renderOrder = 5; const u = m.material.uniforms; this.gotas(34, x, .15, 0, 0, 3.4, 3.4, .06, .75); return this.poe(m, .62, (e, k) => { u.t.value = this.t; u.k.value = k; }); }
   // desenha cada material uma vez antes da luta e guarda: sem isso o navegador pararia no meio do golpe para preparar a tinta
+  geoMat() { return matLamina(); }   // a tinta da lâmina, emprestada para os combos (agua2.js)
   ensaia() { const g = this.guarda = new THREE.Group(); [[this.geo.peixe, matPeixe()], [this.geo.lamina, matLamina()], [this.geo.bola, matBola()], [this.geo.coroa, matCoroa()]].forEach(([q, m], i) => { const o = new THREE.Mesh(q, m); o.frustumCulled = false; o.position.set(i - 1.5, 1, 0); g.add(o); }); this.cena.add(g); }
   fimDoEnsaio() { this.cena.remove(this.guarda); }
   passo(dt) { this.t += dt; for (const e of [...this.vivos]) { e.t += dt; if (e.t < e.dur) e.passo(e, e.t / e.dur); } this.vivos = this.vivos.filter(e => e.t < e.dur || (this.tira(e), false)); }

@@ -126,11 +126,21 @@ export class Magma extends Fogo {
     if (n === 'andar') { for (const [o, f] of [['casco_fL', 0], ['casco_fR', .3]]) if (Math.abs(T - ant) < .3 ? passou(f || .02) : f === 0) pisa(o, .5); return; }
     if (n === 'vitoria' && passou(1.42)) { pisa('casco_fL', 2); pisa('casco_fR', 2); treme(.06); } if (n === 'queda' && passou(.5)) { const q = V('coluna1'); this.terra(q.x, q.z, 30, 2, .8); treme(.06); }
     if (!golpe) return;
-    if (n === 'soco') { if (passou(.2)) { const p = chao('casco_fR'), d = Math.max(1.2, Math.min(2.2, (rival.x - c.x) * L + .3)); b.fim = c.x + L * d; this.racha(p, { x: b.fim, z: 0 }, 1, .5, .10); this.terra(p.x, p.z, 14, 2.4, .15); treme(.05); } if (passou(.29)) { this.jorro({ x: b.fim - L * .3, y: .1, z: .1 }, { x: 0, y: 1, z: 0 }, 22, 3.4, .05, .5, 1, .25); this.terra(b.fim - L * .3, .1, 14, 2.6, .2); } }
-    else if (n === 'chute') {
-      if (passou(.22)) { const p = chao('casco_fR'), A = c.mira; pisa('casco_fR', 1.8); treme(.05); this.poca(p.x + .25 * L, p.z, .5, .95, .16); for (const [k, r] of [[.38, .34], [.66, .4]]) this.poca(p.x + (A - p.x) * k, p.z * (1 - k) + (k < .5 ? .1 : -.08), r, .85, .16, k * .16); this.poca(A, .08, .98, 1.25, .34, .10); }
-      if (T > .22 && T < .52) { const q = V('fogo1'); this.jorro({ x: q.x + .15 * L, y: Math.max(.25, q.y - .1), z: q.z }, { x: .8 * L, y: -.55, z: 0 }, vezes(3), 2.4, .06, .35, 1, .22); }
-      if (passou(.61)) { this.jato(c.mira, .12, 2.3, .62); treme(.11); }
+    // a trilha de brasas que o casco deixa no ar, nas patadas e no coice
+    const trilha = (o, k, r) => { const p = V(o); for (let i = vezes(k); i > 0; i--) this.brasa(p, [(s() - .5) * .8, (s() - .5) * .7, (s() - .5) * .6], r * (.5 + s()), .23, 1.2, 1); }, D = Math.min(2.6, Math.max(1, (rival.x - c.x) * L)), alvo = c.x + L * D;
+    if (n === 'soco') { if (passou(.2)) { const p = chao('casco_fR'), d = Math.max(1.2, Math.min(2.2, (rival.x - c.x) * L + .3)); b.fim = c.x + L * d; this.racha(p, { x: b.fim, z: 0 }, .8, .5, .05); this.terra(p.x, p.z, 14, 2.4, .15); treme(.05); } if (passou(.225)) { this.jorro({ x: b.fim - L * .3, y: .1, z: .1 }, { x: 0, y: 1, z: 0 }, 22, 3.4, .05, .5, 1, .25); this.terra(b.fim - L * .3, .1, 14, 2.6, .2); } }
+    // COMBO DO LEVE: coice de costas e duas patadas de pé
+    else if (n === 'soco2') { if (passou(.145)) { pisa('casco_fL', 1.2); pisa('casco_fR', 1.2); } if (T > .19 && T < .34) for (const o of ['casco_tL', 'casco_tR']) trilha(o, 3, .06); if (passou(.27)) { this.explode(V('casco_tR'), 1.1); treme(.05); } }
+    else if (n === 'soco3') { if (T > .2 && T < .32) trilha('casco_fL', 4, .07); if (T > .33 && T < .45) trilha('casco_fR', 4, .07); if (passou(.27)) this.explode(V('casco_fL'), .8); if (passou(.4)) { this.explode(V('casco_fR'), 1.4); treme(.06); }
+      if (T > .4 && T < .62) this.jorro(V('fogo2'), { x: .1 * L, y: 1, z: 0 }, vezes(2), 2.6, .08, .45, 1, .4); if (passou(.76)) { pisa('casco_fL', 2); pisa('casco_fR', 2); treme(.06); } }
+    // MÉDIO: sopra magma no chão e ele estoura embaixo do rival; depois pisa com as duas patas
+    else if (n === 'chute1') {
+      if (passou(.13)) { const p = chao('casco_fR'), A = c.mira; pisa('casco_fR', 1.6); treme(.04); this.poca(p.x + .25 * L, p.z, .5, .8, .08); this.poca(p.x + (A - p.x) * .55, p.z * .5, .4, .75, .08, .04); this.poca(A, .08, .85, 1, .15, .04); }
+      if (T > .13 && T < .25) { const q = V('fogo1'); this.jorro({ x: q.x + .15 * L, y: Math.max(.25, q.y - .1), z: q.z }, { x: .8 * L, y: -.55, z: 0 }, vezes(4), 2.6, .06, .35, 1, .22); }
+      if (passou(.3) && !c.apagou) { (this.apagaveis ??= {}).lava = [this.jato(c.mira, .12, 1.7, .42)]; treme(.09); }
+    } else if (n === 'chute2') {
+      if (passou(.23)) { const p = chao('casco_fL').lerp(chao('casco_fR'), .5); this.cratera(p.x, p.z, 1.5, 1.2); pisa('casco_fL', 2.4); pisa('casco_fR', 2.4); this.racha(p, { x: alvo + .3 * L, z: 0 }, .9, .7, .04, 8); treme(.12); }
+      if (passou(.245)) { this.poca(alvo, .08, 1, .9, .05); this.jato(alvo - .05 * L, .12, 2.9, .65); this.roda(alvo, .05, 1.1, .5, .6); }
     } else if (n === 'aereo') { const q = V('fogo2'); if (T > .06 && T < .2) this.jorro(q, { x: -.6 * L, y: .6, z: 0 }, vezes(2), 1.8, .06, .3, 1, .4); if (passou(.29)) this.jorro(V('fogo1'), { x: .7 * L, y: -.5, z: 0 }, 16, 3.2, .08, .3, 1, .3); }
     else if (n === 'especial1') {
       if (passou(.34)) { pisa('casco_fL', 1.4); pisa('casco_fR', 1.4); }

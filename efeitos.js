@@ -2,6 +2,7 @@
 // Cor cheia de propósito, porque o preto e papel do cordel é só do cenário.
 import * as THREE from 'three';
 import { Agua } from './agua.js';
+import { AguaCombo } from './agua2.js';
 const AGUA = 0x1fb7b0, AGUA_FUNDA = 0x07565f, ESPUMA = 0xf2fffb, PALHA = 0xe9a93a, PALHA_FUNDA = 0x8a4d12, FOLHA = 0x2f8f3a;
 
 // Material de desenho animado: borda escura e miolo claro, para não sumir no papel
@@ -34,7 +35,7 @@ function estrela(n, r1, r2) { const s = new THREE.Shape(); for (let i = 0; i < n
 
 export class Efeitos {
   constructor(cena, fogo) {
-    this.fogo = fogo; this.cena = cena; this.agua = new Agua(cena, this); this.vivos = []; this.proj = new Map(); this.t = 0;
+    this.fogo = fogo; this.cena = cena; this.agua = new Agua(cena, this); this.chuvas = new AguaCombo(this.agua); this.vivos = []; this.proj = new Map(); this.t = 0;
     const MAX = 260; this.gotas = Array.from({ length: MAX }, () => ({ vida: 0 })); this.prox = 0;
     this.malha = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial(), MAX); this.malha.frustumCulled = false; this.malha.count = MAX;
     for (let i = 0; i < MAX; i++) this.malha.setColorAt(i, new THREE.Color(1, 1, 1)); cena.add(this.malha);
@@ -51,12 +52,12 @@ export class Efeitos {
   // Ensaio geral antes da luta: cada efeito aparece uma vez fora de cena. Sem isso, o computador
   // parava no meio do golpe para preparar a tinta (compilar o desenho) da água, do vento e das faíscas.
   ensaia() {
-    const a = { x: 0, y: 0, lado: 1, escondido: false }; this.agua.ensaia();
+    const a = { x: 0, y: 0, lado: 1, escondido: false }; this.agua.ensaia(); this.chuvas.ensaia(this.cena);
     this.impacto(0, 1, 10); this.defesa(0, 1); this.canto(new THREE.Vector3(0, 1, 0), 1); this.vendaval(a, 1, 1); this.rodopio(a, 1);
     this.guardados = [...this.vivos, ...['agua', 'vento', 'onda', 'fogo', 'ciclone'].map(tipo => { const e = this.criaProjetil({ tipo, vx: .1, idade: 9 }); e.passo(e, { idade: 9 }); return e; })];
     this.vivos = []; this.vento?.ensaia(); for (const e of this.guardados) { e.passo.length > 1 && e.dur && e.passo(e, .5); e.g.visible = true; }
   }
-  fimDoEnsaio() { this.agua.fimDoEnsaio(); this.vento?.fimDoEnsaio(); for (const e of this.guardados) this.cena.remove(e.g); }   // fica guardado na memória: descartar faria preparar tudo de novo
+  fimDoEnsaio() { this.agua.fimDoEnsaio(); this.cena.remove(this.chuvas.guarda); this.vento?.fimDoEnsaio(); for (const e of this.guardados) this.cena.remove(e.g); }   // fica guardado na memória: descartar faria preparar tudo de novo
   limpa() { this.agua.limpa(); this.vento?.limpa(); this.vivos.forEach(e => this.tira(e)); this.vivos = []; for (const e of this.proj.values()) this.tira(e); this.proj.clear(); this.gotas.forEach(g => g.vida = 0); }
 
   impacto(x, y, forca) {
@@ -80,6 +81,15 @@ export class Efeitos {
   }
   rodopio(a, dur) { const f = this.geo.giro.map(g => new THREE.Mesh(g, MAT_FITA())); this.poe(f, dur, (e, k) => { e.g.position.set(a.x, a.y + .35, 0); e.g.visible = !a.escondido; f.forEach((m, i) => { m.rotation.y = -this.t * 18 + i; m.material.uniforms.a.value = Math.min(1, (1 - k) * 4) * .9; }); }); }
   sumico(x) { this.espalha(16, x, 1, 2.2, [PALHA, PALHA_FUNDA, FOLHA], .06, .5, 1); const f = this.geo.giro.map(g => new THREE.Mesh(g, MAT_FITA())); const e = this.poe(f, .3, (e, k) => { e.g.scale.set(1 - k * .9, 1 + k * .8, 1 - k * .9); e.g.rotation.y = -this.t * 24; }); e.g.position.set(x, .2, 0); }
+  // um poder apagado por outro: some de vez o desenho dele (o jato, o anel ou o peixe) e deixa os pedaços
+  apaga(x, y, tipo) {
+    if (tipo === 'lava' || tipo === 'roda') { for (const e of this.magma.apagaveis?.[tipo] || []) e.dur = Math.min(e.dur, e.t); this.magma.explode({ x, y: 1, z: .15 }, 1.3); }
+    else if (tipo === 'peixe' || tipo === 'onda') { if (tipo === 'peixe' && this.agua.nadando) this.agua.nadando.dur = Math.min(this.agua.nadando.dur, this.agua.nadando.t); this.espalha(40, x, y, 3.4, [AGUA, ESPUMA, AGUA_FUNDA], .08, .6); }
+    else if (tipo === 'ciclone') this.fogo.explode({ x, y: 1.2, z: .1 }, 1.4);
+    else this.estoura(x, y, tipo);
+  }
+  // o choque dos dois: um anel que se abre no ponto do encontro (sem clarão branco)
+  choque(x, y) { for (const [c, k0, z] of [[0x3a1408, .75, 0], [0xffb81f, .62, .01]]) { const m = new THREE.Mesh(this.geo.anel, new THREE.MeshBasicMaterial({ color: c, transparent: true, depthTest: false })); m.renderOrder = 9 + z; const e = this.poe([m], .32, (e, k) => { e.g.scale.setScalar(.15 + Math.sqrt(k) * k0); m.material.opacity = 1 - k; }); e.g.position.set(x, y, .5 + z); } }
   estoura(x, y, tipo) { if (tipo === 'vento') { this.vento.estoura(x, y, .1); return; } if (tipo === 'pedra') { this.magma.estilhaca({ x, y, z: .1 }, .22); return; } if (tipo === 'labareda') { this.magma.explode({ x, y, z: .15 }, 1.5); if (y < .5) { this.magma.poca(x, .15, .62, .8, .08); this.magma.roda(x, .1, .75, .5, .7); this.magma.tremor = .06; } return; } if (tipo === 'fogo') { this.fogo.explode({ x, y, z: .1 }, 1); return; } this.espalha(18, x, y, 2.8, tipo === 'agua' ? [AGUA, ESPUMA, AGUA_FUNDA] : [PALHA, PALHA_FUNDA, FOLHA], .07, .5); }
   chicote(p, lado) { for (let i = 0; i < 26; i++) { const a = -1 + i / 26 * 2.2; this.gota(p.x + lado * Math.cos(a) * .5, p.y + Math.sin(a) * .6, .1, lado * (1.5 + Math.random() * 2), Math.sin(a) * 2, Math.random() - .5, .03 + Math.random() * .05, [AGUA, ESPUMA, AGUA_FUNDA][i % 3], .5); } }
 
@@ -89,9 +99,24 @@ export class Efeitos {
     if (nome === 'voadora') { const conta = a.conta, m = this.v2 ??= new THREE.Vector3(), p = this.junta = new THREE.Vector3(); let solto = false;
       this.agua.bola(() => { if (!solto) { boneco.posicaoOsso('mE', p); boneco.posicaoOsso('mD', m); p.add(m).multiplyScalar(.5); p.x -= a.lado * .05; p.y += .42; p.z = 0; if (a.q >= 13) solto = true; else if (a.nomeGolpe !== 'voadora' || a.conta !== conta) return null; } return p; }, .5, 13 / 60); }
   }
+  // COMBOS DA IARA, quadro a quadro. m = o boneco, c = ela, r = o rival. Os tempos são os da animação, em segundos, como nos outros personagens
+  corpoIara(m, c, r, dt) {
+    const n = c.anim, W = this.chuvas, A = this.agua, L = c.lado, T = (m.fracao || 0) * (m.clipes[n]?.duration || 1), chave = c.conta + n; if (dt <= 0) return;
+    if (chave !== m.chaveAgua) { m.chaveAgua = chave; m.antAgua = -1; } const passou = q => m.antAgua < q && T >= q;
+    if (c.estado === 'golpe' && c.golpe.de || c.nomeGolpe === 'chute') {
+      const osso = o => m.nome[o].getWorldPosition(new THREE.Vector3()), D = Math.min(2.4, Math.max(.8, (r.x - c.x) * L)), alvo = c.x + L * D, quadris = (dx, y) => () => { const p = osso('quadris'); p.x += dx * L; p.y = y ?? p.y + .05; p.z = y ? 0 : .15; return p; };
+      if (n === 'soco2') { if (T > .06 && T < .24) { const p = osso('maoL'); A.gotas(2, p.x, p.y, p.z, .2 * L, .6, .8, .045, .35); } if (passou(.13)) A.gotas(14, c.mira, .06, .1, 0, 1.4, 1.4, .05, .4); if (passou(.165)) { W.jorro(c.mira, 2.35, .62); this.treme = .05; } }
+      if (n === 'soco3') { if (T > .08 && T < .26) for (const o of ['maoL', 'maoR']) { const p = osso(o); A.gotas(1, p.x, p.y, p.z, .8 * L, 1.6, .8, .04, .4); } if (passou(.17)) W.chuva(c.mira, .72); if (passou(.57)) { A.coroa(c.mira); this.treme = .06; } }
+      if (n === 'chute' && passou(.09)) { W.arco(quadris(.12), L, { tam: .98, ate: .1 }); A.gotas(16, c.x + .45 * L, .08, .15, 1.2 * L, 2.4, 1.6, .05, .5); }
+      if (n === 'chute2') { if (passou(.15)) W.arco(quadris(.1, 1.08), L, { deita: .62, sobe: false, ate: .1, dur: .36 }); if (passou(.235)) A.gotas(22, alvo - .2 * L, 1.15, .2, 2.2 * L, 1, 3.2, .055, .5); }
+      if (n === 'chute3') for (const q of [.25, .42]) if (passou(q)) { const p = osso('cabeca'); p.y += .06; p.x += .1 * L; W.canto(p, L, Math.max(1, Math.min(1.9, (r.x - p.x) * L + .25))); }
+    }
+    m.antAgua = T;
+  }
   criaProjetil(p) {
     const s = Math.sign(p.vx); let g = new THREE.Group(), e;
-    if (p.tipo === 'peixe') { const j = this.junta || { x: p.x - p.lado * 1.5, y: 2.6 }; this.agua.pirarucu(j.x, Math.max(2.3, j.y), p.x, p.lado, p.mergulha.ini / 60); this.cena.add(g); return { g, passo() {} }; }
+    if (p.tipo === 'lava') { this.cena.add(g); return { g, passo() {} }; }   // quem desenha o jato é magma.js; sem esta linha ele ganhava por engano uma onda de água por cima
+    if (p.tipo === 'peixe') { const j = this.junta || { x: p.x - p.lado * 1.5, y: 2.6 }; this.agua.nadando = this.agua.pirarucu(j.x, Math.max(2.3, j.y), p.x, p.lado, p.mergulha.ini / 60); this.cena.add(g); return { g, passo() {} }; }
     if (['pedra', 'labareda', 'roda'].includes(p.tipo)) { e = this.magma.projetil(p); this.cena.add(e.g); return e; }
     if (p.tipo === 'fogo' || p.tipo === 'ciclone') { e = this.fogo.projetil(p); this.cena.add(e.g); return e; }
     if (p.tipo === 'agua') { const a = new THREE.Mesh(this.geo.bolha, material(AGUA, AGUA_FUNDA, ESPUMA, .88)), b = new THREE.Mesh(this.geo.bolha, material(AGUA, AGUA_FUNDA, ESPUMA, .8)); b.scale.setScalar(.4); g.add(a, b); e = { g, passo: () => { const w = Math.sin(this.t * 16) * .1; a.scale.set(.3 * (1 + w), .3 * (1 - w), .3); b.scale.setScalar(.13); b.position.set(-s * .42, Math.sin(this.t * 9) * .15, 0); if (Math.random() < .5) this.gota(g.position.x - s * .3, g.position.y, 0, -s * .5, Math.random(), 0, .04, AGUA, .4, 4); } }; }

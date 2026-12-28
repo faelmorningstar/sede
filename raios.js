@@ -81,6 +81,7 @@ const CORPO = ['pelvis', 'spine_03', 'head', 'hand_l', 'hand_r', 'calf_l', 'calf
 const FOCOS = ['middle_03_l', 'middle_03_r', 'middle_03_2l', 'middle_03_2r', 'ball_l', 'ball_r', 'head', 'spine_03', 'pelvis', 'mecha_costas_1_5', 'mecha_costas_5_5'];
 const VITRAL = ['laranja', 'azul', 'verde', 'vermelho', 'teal', 'violeta', 'laranja'];
 const ESCURO = { forte: [.35, 2.6, 1], especial3: [.4, 1.7, .55], fase2: [1.1, 1.8, .55], especial2: [.9, 1.5, .4], especial1: [.2, .95, .4] };   // de quando a quando a arena escurece, e quanto
+const DEDOS = ['thumb', 'index', 'middle', 'ring', 'pinky'], CIRCULO = .72, LARGO = { boitata: 1.25, mula: 1.15 };   // CIRCULO = raio em metros; para rival grande o desenho cresce e abraça o corpo dele
 export class Elecutrica extends Raios {
   // efeitos = o mesmo de efeitos.js, usado para a água e a poeira. ambiente = o que o latão e a porcelana refletem
   constructor(cena, efeitos, boneco, ambiente) {
@@ -131,6 +132,34 @@ export class Elecutrica extends Raios {
     if (t > .1 && t < .26 && s() < .7) { const c = V('hand_l').lerp(V('hand_r'), .5).add(V3(0, .12, .1)); this.raio(c, c.clone().add(V3(acaso(.4), acaso(.4), 0)), { larg: .012, dur: .06, galhos: 0, amp: .4 }); }
     ['hand_r', 'hand_2l', 'hand_l', 'hand_2r'].forEach((h, i) => { if (!passou([.27, .38, .49, .60][i])) return; const m = () => V(PONTA[h]), al = V3(em(alc), (pegou ? r.y : 0) + [1.6, 1.0, 1.3, .7][i], .2); this.clarao(m(), .34, 'teal', .2); this.raio(m, al, { larg: .032, dur: .22, amp: .2, galhos: 3 }); this.raio(m, al, { larg: .014, dur: .16, amp: .34, galhos: 1, cor: 'violeta' }); if (pegou) this.chuva(al, 12, 2.6, 'teal'); });
   }
+  // COMBO DO LEVE: um laser fino por dedo, varrendo de cima para baixo; depois a carga se junta no alto e cai como raio
+  soco2({ a, r, t, passou, V, L, s, noAlvo, alc, pegou }) {
+    if (t > .05 && t < .16) DEDOS.forEach(d => { if (s() < .5) this.clarao(V(d + '_03_l'), .07, 'teal', .05); });
+    if (passou(.165)) { const t0 = this.t; DEDOS.forEach((d, i) => { const fim = () => { const k = Math.min(1, Math.max(0, (this.t - t0) / .16)); return V3(a.x + L * 9, 4 - i * 1.1 - k * 3.2, .15 + (i - 2) * .3); }; this.feixe(() => V(d + '_03_l'), fim, { cor: i % 2 ? 'violeta' : 'teal', larg: .017, dur: .22, nasce: .035 }); }); this.clarao(V('middle_03_l'), .3, 'teal', .2); }
+    if (pegou && t > .19 && t < .36 && s() < .8) { const p = noAlvo(alc); this.chuva(p, 4, 2.4, s() < .6 ? 'teal' : 'violeta', .05); this.clarao(p, .16, 'teal', .06); }
+  }
+  soco3({ a, t, passou, V, s, acaso }) {
+    const x = a.mira, topo = V3(x, 3.9, .1);
+    if (t > .1 && t < .34) { for (const m of ['middle_03_r', 'middle_03_2r']) if (s() < .35) this.raio(() => V(m), V3(x + acaso(.6), 3.6 + s() * .5, .2), { larg: .013, dur: .08, amp: .16, galhos: 1, cor: s() < .6 ? 'teal' : 'violeta' }); this.clarao(topo, .15 + (t - .1) * 1.6, 'teal', .05); if (passou(.14)) this.feixe(topo, V3(x, .03, .1), { cor: 'teal', larg: .01, dur: .2 }); }   // o fio fino no chão avisa onde vai cair
+    if (passou(.36)) { const pe = V3(x, .04, .2); for (let i = 0; i < 2; i++) this.raio(topo, pe, { larg: .085 - i * .03, dur: .26, amp: .16, galhos: 5 - i }); this.raio(topo, pe, { larg: .04, dur: .3, amp: .26, galhos: 3, cor: 'violeta' }); this.clarao(V3(x, 1.1, .2), .9, 'teal', .2); this.clarao(pe, .6, 'teal', .22); this.chuva(V3(x, .15, .2), 34, 4, 'teal', .075, .7); this.tremor = .12; }
+    if (t > .38 && t < .7 && s() < .45) { const g = s() * 6.28, q = .3 + (t - .36) * 3; this.raio(V3(x + Math.cos(g) * .15, .05, Math.sin(g) * .1), V3(x + Math.cos(g) * q, .05, Math.sin(g) * q * .7), { larg: .02, dur: .1, amp: .25, galhos: 1 }); }
+  }
+  // COMBO DO MÉDIO: riscar um círculo de luz em volta do rival, que depois sobe como grade e estoura.
+  // k = em que ponto da volta (0 a 1). O anel é feito de feixes curtos, para usar a mesma tinta de borda escura dos raios
+  ponto(x, k, y = .04, r = this.volta) { const g = -.6 + k * Math.PI * 2; return V3(x + Math.cos(g) * r, y, Math.sin(g) * r * .8); }
+  anel(x, y, ate, cor, larg, r) { const n = 28; for (let i = 0; i < n * ate; i++) this.feixe(this.ponto(x, i / n, y, r), this.ponto(x, (i + 1.15) / n, y, r), { cor, larg, dur: .04 }); }
+  chute2({ a, r, t, passou, V, s, acaso, pegou }) {
+    this.volta = LARGO[r.quem] || CIRCULO; if (t <= .14) return; const x = a.mira, k = Math.min(1, (t - .14) / .24), p = this.ponto(x, k); this.anel(x, .04, k, 'teal', .022, this.volta);
+    if (k < 1) { this.feixe(() => V('middle_03_2r'), p, { cor: 'teal', larg: .014, dur: .03 }); this.feixe(() => V('middle_03_2l'), this.ponto(x, Math.max(0, k - .04)), { cor: 'violeta', larg: .012, dur: .03 }); this.chuva(p, 2, 1.6, 'teal', .045, .35); this.clarao(p, .14, 'teal', .05); }
+    if (passou(.4) && pegou && Math.abs(r.x - x) < 1.2) for (let i = 0; i < 6; i++) this.raio(this.ponto(x, i / 6), V3(r.x + acaso(.2), .5 + s() * .5, .2), { larg: .018, dur: .12, amp: .22, galhos: 1 });
+  }
+  chute3({ a, t, passou, V, s }) {
+    if (t >= .8) return; const x = a.mira, k = Math.min(1, Math.max(0, (t - .15) / .2)), alto = 2.25 * k * (2 - k), raio = this.volta * (t > .45 ? 1 - .14 * Math.min(1, (t - .45) / .06) : 1), q = (u, y) => this.ponto(x, u, y, raio);
+    if (t < .77) { this.anel(x, .04, 1, 'teal', .022, raio); if (alto > .05) { this.anel(x, .04 + alto, 1, 'teal', .022, raio); if (alto > .8) this.anel(x, .04 + alto * .5, 1, 'violeta', .014, raio); for (let i = 0; i < 12; i++) this.feixe(q(i / 12, .04), q(i / 12, .04 + alto), { cor: i % 3 ? 'teal' : 'violeta', larg: .014, dur: .03 }); } }
+    if (t > .2 && t < .45) for (const m of Object.values(PONTA)) if (s() < .3) this.raio(() => V(m), q(.4 + s() * .2, .3 + s() * alto), { larg: .012, dur: .07, amp: .2, galhos: 0 });
+    if (t > .45 && t < .77) { for (let i = 0; i < 2; i++) if (s() < .8) this.raio(q(s(), .2 + s() * 1.9), q(s(), .2 + s() * 1.9), { larg: .026, dur: .1, amp: .26, galhos: 2, cor: s() < .7 ? 'teal' : 'violeta' }); if (s() < .5) this.chuva(V3(x + (s() - .5) * .3, .8 + s() * .8, .2), 5, 2.4, 'teal', .055); }
+    if (passou(.76)) { const c = V3(x, 1.1, .2); this.clarao(c, 1, 'teal', .22); this.chuva(c, 44, 5, 'teal', .08, .7); for (let i = 0; i < 6; i++) this.raio(c, this.ponto(x, i / 6, .3 + s() * 2, 1.5), { larg: .035, dur: .2, amp: .2, galhos: 3, cor: i % 3 ? 'teal' : 'violeta' }); this.tremor = .12; }
+  }
   voadora({ a, r, t, passou, V, s, acaso, chao, noAlvo }) {
     if (passou(.3)) { this.clarao(V('hand_r'), .3, 'teal'); this.clarao(V('hand_l'), .3, 'teal'); } if (t < .28 || t > .66) return;
     for (const h of MAOS) { const m = V(PONTA[h]); if (s() < .75) this.faisca(m, [a.lado * (.4 + s() * 1.6), -3 - s() * 2, acaso(1)], s() < .8 ? 'teal' : 'violeta', .07, .6, 0, 5); if (s() < .1) this.raio(() => V(PONTA[h]), chao(m.x + a.lado * (.2 + s() * .6), .1 + s() * .3), { larg: .022, dur: .14, amp: .16, galhos: 2 }); }
@@ -139,9 +168,9 @@ export class Elecutrica extends Raios {
   especial1({ a, r, t, passou, V, L, s, acaso, em, alc, perto }) {
     if (t > .1 && t < .45) { const g = s() * 6.28, d = .35 + s() * .25, q = this.testa(); this.faisca(q.clone().add(V3(Math.cos(g) * d, Math.sin(g) * d, .1)), [-Math.cos(g) * d * 5, -Math.sin(g) * d * 5, 0], 'vermelho', .045, .18, 0, 0); this.clarao(q, .05 + (t - .1) * .32, 'vermelho', .05); if (s() < .3) this.raio(() => V(s() < .5 ? 'middle_03_l' : 'middle_03_r'), this.testa, { cor: 'vermelho', larg: .010, dur: .07, galhos: 0 }); }
     // o fim do raio: para no rival enquanto ele está no caminho; quem se agacha vê o raio passar por cima
-    const fim = () => { const barra = perto && !r.agachado && r.y < 1.6 && (r.estado === 'queda' ? r.q < 16 : r.estado !== 'nocaute'); return V3(barra ? r.x - L * .12 : a.x + L * 12, 1.5, .1); };
+    const fim = () => { if (a.barrou !== undefined) return V3(a.barrou, 1.4, .1); const barra = perto && !r.agachado && r.y < 1.6 && (r.estado === 'queda' ? r.q < 16 : r.estado !== 'nocaute'); return V3(barra ? r.x - L * .12 : a.x + L * 12, 1.5, .1); };
     if (passou(.46)) { this.fim = V3(); this.feixe(this.testa, () => this.fim, { larg: .030, dur: .48, nasce: .05 }); this.clarao(this.testa(), .34, 'vermelho', .2); this.tremor = .06; } if (t >= .46 && this.fim) this.fim.copy(fim());
-    if (t > .50 && t < .94) { const q = fim(); this.clarao(this.testa(), .13, 'vermelho', .05); if (Math.abs(q.x - r.x) < .2) { this.clarao(q, .16 + s() * .08, 'vermelho', .06); this.chuva(q, 3, 3, s() < .5 ? 'vermelho' : 'laranja', .055); if (s() < .25) this.raio(q, q.clone().add(V3(L * (.2 + s() * .5), acaso(.8), .1)), { cor: 'vermelho', larg: .012, dur: .08 }); } }
+    if (t > .50 && t < .94) { const q = fim(); this.clarao(this.testa(), .13, 'vermelho', .05); if (a.barrou !== undefined || Math.abs(q.x - r.x) < .2) { this.clarao(q, .16 + s() * .08, 'vermelho', .06); this.chuva(q, 3, 3, s() < .5 ? 'vermelho' : 'laranja', .055); if (s() < .25) this.raio(q, q.clone().add(V3(L * (.2 + s() * .5), acaso(.8), .1)), { cor: 'vermelho', larg: .012, dur: .08 }); } }
   }
   especial2({ a, r, t, passou, V, L, s, acaso, corpo, perto }) {
     const A = () => perto && (r.x - a.x) * L < 3.4 ? r.x : a.x + L * 2.6;
@@ -150,9 +179,9 @@ export class Elecutrica extends Raios {
     if (t > .78 && !a.prendeu && this.manto && this.manto.volta === undefined && this.manto.t < .9) { this.manto.volta = this.manto.t; this.manto.dur = this.manto.t + .35; }   // errou: os cabos recolhem vazios
     if (a.prendeu && t > .94 && t < 1.46) { const no = () => V3(r.x + acaso(.4), r.y + .6 + s(), .2); if (s() < .5) this.raio(no(), no().add(V3(acaso(.8), acaso(.8), .1)), { larg: .022, dur: .1, amp: .3 }); if (s() < .25) this.raio(corpo(), corpo(), { larg: .012, dur: .08 }); this.chuva(no(), 2, 2.2, 'teal'); this.tremor = Math.max(this.tremor, .05); }
   }
-  especial3({ r, t, passou, s, em, alc, pegou }) {
+  especial3({ a, r, t, passou, s, em, alc, pegou }) {
     if (t > .3 && t < .75 && s() < .5) { const i = Math.floor(s() * 7); this.clarao(this.mon(i), .16, VITRAL[i], .1); }
-    VITRAL.forEach((c, i) => { const q = .78 + .12 * i; if (passou(q - .10)) this.clarao(this.mon(i), .20, c, .14); if (!passou(q)) return; const al = V3(em(alc) + (i % 3 - 1) * .1, pegou && r.y < .8 ? r.y + .75 + ((i * 3) % 7) * .15 * (r.agachado ? .3 : 1) : .06, .2); this.feixe(() => this.mon(i), al, { cor: c, larg: .032, dur: .15, nasce: .04 }); this.clarao(this.mon(i), .32, c, .16); this.clarao(al, .3, c, .16); this.chuva(al, 13, 2.8, c, .06); });
+    VITRAL.forEach((c, i) => { const q = .78 + .12 * i; if (passou(q - .10)) this.clarao(this.mon(i), .20, c, .14); if (!passou(q)) return; const al = a.barrou !== undefined ? V3(a.barrou, 1.1, .1) : V3(em(alc) + (i % 3 - 1) * .1, pegou && r.y < .8 ? r.y + .75 + ((i * 3) % 7) * .15 * (r.agachado ? .3 : 1) : .06, .2); this.feixe(() => this.mon(i), al, { cor: c, larg: .032, dur: .15, nasce: .04 }); this.clarao(this.mon(i), .32, c, .16); this.clarao(al, .3, c, .16); this.chuva(al, 13, 2.8, c, .06); });
   }
   forte({ a, r, t, passou, V, s, acaso, corpo }) {
     if (t > .3 && t < 1) { const g = s() * 6.28, d = 1 + s() * .8, c = V('spine_03').add(V3(0, 0, .2)); for (let i = 0; i < 2; i++) this.faisca(c.clone().add(V3(Math.cos(g + i * 3) * d, Math.sin(g + i * 3) * d, .1)), [-Math.cos(g + i * 3) * d * 3.6, -Math.sin(g + i * 3) * d * 3.6, 0], 'teal', .055, .26, 0, 0); if (s() < .28) this.raio(corpo(), corpo(), { larg: .014, dur: .09 }); this.brilho = Math.max(.15, 1 - t); this.semCura = true; }
