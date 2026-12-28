@@ -13,7 +13,7 @@ import { Vento } from './vento.js';
 const PAPEL = 0xefe0c0, TINTA = 0x1a1512, ABERTURA = 32, TAN = Math.tan(ABERTURA / 2 * Math.PI / 180);
 // Lutadores grandes: sombra maior e câmera mais longe (em metros), conforme o golpe
 const CABECA = { boitata: .55, mula: .8, elecutror: .5 };   // quanto o desenho passa do osso da cabeça (chama, chifre de fogo, auréola)
-const GRANDES = { boitata: { sombra: 2.3, camera: 1.25, menu: .7, golpe: { especial2: 2.3, forte: 1.8, especial3: 1.5 }, vitoria: [8, 3.4], estrela: .8 }, mula: { sombra: 1.7, camera: 1.1, menu: .5, golpe: { especial2: 1.7, forte: 2.4, especial1: 1.3 }, vitoria: [7.6, 3.2], estrela: .7 }, elecutror: { sombra: 1.25, camera: .75, menu: .45, golpe: { forte: 2.2, especial3: 1.3, voadora: 1.3 }, vitoria: [7, 3], estrela: .5 } };
+const GRANDES = { boitata: { sombra: 2.3, camera: 1.25, menu: .7, golpe: { especial2: 2.3, forte: 1.8, voadora: 1.5 }, vitoria: [8, 3.4], estrela: .8 }, mula: { sombra: 1.7, camera: 1.1, menu: .5, golpe: { especial2: 1.7, forte: 2.4, especial1: 1.3 }, vitoria: [7.6, 3.2], estrela: .7 }, elecutror: { sombra: 1.25, camera: .75, menu: .45, golpe: { forte: 2.2, especial3: 1.3, voadora: 1.3 }, vitoria: [7, 3], estrela: .5 } };
 
 // Linha em volta dos personagens: desligada por decisão do Rafael (2026-12-27). Trocar para true traz as duas linhas de volta.
 const CONTORNO = false;
@@ -91,7 +91,7 @@ export class Palco {
     if (e.tipo === 'acertou') { const r = l.lutadores[1 - e.i]; this.bonecos[1 - e.i].empurrao(-(Math.sign(r.x - a.x) || 1) * Math.min(5, 1.6 + e.forca * .22), -.5); } else if (e.tipo === 'chao') b.empurrao(0, -1.5); else if (e.tipo === 'pulo') b.empurrao(0, .9); else if (e.tipo === 'defendeu') this.bonecos[1 - e.i].empurrao(a.lado * -1, -.3);
     if (a?.quem === 'boitata') { if (e.tipo === 'acertou') this.fogo.acerta(e, a.nomeGolpe); if (e.tipo === 'terra') this.tremor = Math.max(this.tremor, .05); if (e.tipo === 'soltou' && e.tipo2 === 'ciclone') this.tremor = .07; }
     if (a?.quem === 'iara' && e.tipo === 'golpe') f.golpeIara(e.nome, a, b);
-    if (a?.quem === 'mula') { if (e.tipo === 'acertou') this.magma.explode({ x: e.x, y: Math.max(.5, e.y), z: .2 }, Math.min(1.6, .3 + e.forca * .07)); if (e.tipo === 'ceu' && e.entra) this.caiEm = e.i; if (e.tipo === 'soltou' && e.tipo2 === 'roda') { this.magma.roda(e.x, 0, 6.6, 1, 2); this.magma.roda(e.x, 0, 5.2, .95, 1.4, .22); } }
+    if (a?.quem === 'mula') { if (e.tipo === 'acertou') this.magma.explode({ x: e.x, y: Math.max(.5, e.y), z: .2 }, Math.min(1.6, .3 + e.forca * .07)); if (e.tipo === 'ceu' && e.entra) this.caiEm = e.i; if (e.tipo === 'soltou' && e.tipo2 === 'roda') (this.magma.apagaveis ??= {}).roda = [this.magma.roda(e.x, 0, 6.6, 1, 2), this.magma.roda(e.x, 0, 5.2, .95, 1.4, .22)]; }
     if (a?.quem === 'elecutror' && e.tipo === 'vendaval') return;   // a tempestade dela é desenhada em raios.js, não é vento
     if (e.tipo === 'acertou') { f.impacto(e.x, e.y, e.forca); this.tremor = Math.max(this.tremor, e.forca > 20 ? .16 : e.forca >= 10 ? .06 : .025); }
     else if (e.tipo === 'defendeu') f.defesa(e.x, e.y);
@@ -100,7 +100,8 @@ export class Palco {
     else if (e.tipo === 'canto') f.canto(b.posicaoOsso('cabeca', new THREE.Vector3()), e.raio);
     else if (e.tipo === 'vendaval') { this.vento.tufao = this.vento.vendaval(() => a.x + a.lado * .9, e.dur / 60 + .15); this.vento.onda(a.x, .1, 0, 2.4, .5); this.tremor = .12; }
     else if (e.tipo === 'sumiu' || e.tipo === 'reapareceu') { f.sumico(a.x); this.vento.onda(a.x, .9, 0, .9, .3); this.vento.folhas(14, a.x, 1.2, 0, 0, 3, 1); }
-    else if (e.tipo === 'estourou') f.estoura(e.x, e.y, e.tipo2);
+    else if (e.tipo === 'estourou') e.anulado ? f.apaga(e.x, e.y, e.tipo2) : f.estoura(e.x, e.y, e.tipo2);
+    else if (e.tipo === 'anulou') { f.choque(e.x, e.y); this.tremor = Math.max(this.tremor, .04); }
     else if (e.tipo === 'forteComeca') this.foco = { i: e.i, t: .4 };
     else if (e.tipo === 'gorro') { const p = b.nome.gorro.getWorldPosition(new THREE.Vector3()); this.gorro = { p, v: new THREE.Vector3(-a.lado * 1.6, 3.4, .5), giro: 0, i: e.i }; }
   }
@@ -112,13 +113,14 @@ export class Palco {
     vistos.forEach((c, i) => {
       const m = this.bonecos[i]; m.atualiza(c, dt, congelado, congelado ? 1 : alfa);
       const deFrente = c.quem === 'elecutror' && ['forte', 'vitoria'].includes(c.anim), alvo = c.lado * (menu ? .75 : deFrente ? .15 : c.quem === 'elecutror' ? .95 : 1.12); m.rotY = m.rotY === null ? alvo : m.rotY + (alvo - m.rotY) * Math.min(1, dt * (c.quem === 'elecutror' ? 7 : 14));   // ela vira para a câmera quando abre os braços
-      m.grupo.rotation.y = m.rotY; m.grupo.position.set(c.x + (congelado && c.estado === 'dano' ? Math.sin(l.pausa * 2.6) * .025 : 0), c.y, i * .02);
+      m.grupo.rotation.y = m.rotY; m.grupo.position.set(c.x + (congelado && c.estado === 'dano' ? Math.sin(l.pausa * 2.6) * .025 : 0), c.y + (c.quem === 'saci' && c.nomeGolpe === 'chute3' ? .55 * Math.sin(Math.PI * Math.min(1, Math.max(0, (c.q / 60 - .12) / .42))) : 0), i * .02);   // no Chute ao Céu o corpo sobe junto com o pé
       m.grupo.visible = !c.escondido; m.grupo.updateMatrixWorld(true);
       if (dt > 0) { const u = m.ultimo, k = 1 - Math.exp(-dt * 30), salto = !u || Math.abs(c.x - u.x) > .5; m.vx = (m.vx || 0) + ((salto ? 0 : (c.x - u.x) / dt) - (m.vx || 0)) * k; m.vy = (m.vy || 0) + ((salto ? 0 : (c.y - u.y) / dt) - (m.vy || 0)) * k; m.ultimo = { x: c.x, y: c.y }; m.vida(c, m.vx, m.vy, congelado ? dt * .35 : dt); m.grupo.updateMatrixWorld(true); }
       const s = this.sombras[i], k = 1 - Math.min(.5, c.y * .3); const G = GRANDES[c.quem], largo = G?.sombra || 1; if (c.quem === 'boitata') this.fogo.corpo(m, c, vistos[1 - i], congelado ? 0 : dt);
       if (c.quem === 'mula') { m.regra = l.lutadores[i]; this.magma.corpo(m, c, vistos[1 - i], congelado ? 0 : dt); if (this.caiEm === i && c.q > 38 && c.sob) { this.caiEm = null; this.magma.sombra(c.x, 0, 26 / 60, 1.25); } }
+      if (c.quem === 'iara') { this.efeitos.corpoIara(m, c, vistos[1 - i], congelado ? 0 : dt); this.tremor = Math.max(this.tremor, this.efeitos.treme || 0); this.efeitos.treme = 0; }
       if (this.temChefe && c.quem === 'elecutror') this.raios.corpo(m, c, vistos[1 - i], congelado ? 0 : dt);
-      s.visible = !c.escondido && !c.sob && !(c.quem === 'boitata' && ['especial2', 'especial3'].includes(c.nomeGolpe)); s.position.set(c.x, .006 + i * .002, 0); s.scale.set(largo * (c.anim === 'queda' && c.y < .1 ? 1.5 : 1) * k, largo * k * .7, 1);
+      s.visible = !c.escondido && !c.sob && !(c.quem === 'boitata' && (c.nomeGolpe === 'especial2' || (c.nomeGolpe === 'voadora' && c.y <= 0))); s.position.set(c.x, .006 + i * .002, 0); s.scale.set(largo * (c.anim === 'queda' && c.y < .1 ? 1.5 : 1) * k, largo * k * .7, 1);
       if (c.quem === 'saci' && !congelado && dt > 0) this.vento.saci(m, c, vistos[1 - i]);
       const e = this.estrelas[i]; e.visible = c.estado === 'atordoado'; if (e.visible) { m.posicaoOsso('cabeca', e.position); e.position.y += G?.estrela || .36; e.rotation.y += dt * 6; }
       if (this.gorro?.i === i && m.nome.gorro) this.voaGorro(m, c, congelado ? 0 : dt);

@@ -32,11 +32,13 @@ export function novaCpu(nivel, sorte = Math.random) {
     }
     // 2) emendar golpes quando o anterior encostou
     if (a.estado === 'golpe' && a.tocou) {
+      // combo: decide uma vez por golpe se continua a sequência no mesmo botão
+      if (a.golpe.prox) { if (a.pensou !== a.conta) { a.pensou = a.conta; a.continua = sorte() < n.emenda * .75; } if (a.continua) { e[a.golpe.de || a.nomeGolpe] = l.faseQ % 2 === 0; return e; } }
       if (a.sorteou !== a.q - 1 && !a.jaTentou) { a.jaTentou = true; if (sorte() < n.emenda) { const s = podeUsar(a, 'forte') ? 'forte' : a.nomeGolpe === 'soco' ? 'chute' : 'especial1'; e[s] = true; } }
       return e;
     }
     a.jaTentou = false;
-    if (['mula', 'iara', 'saci', 'elecutror'].includes(a.quem)) { if (a.estado !== 'pulo') a.jaPulou = false; else if (!a.jaPulou && a.y > .3) { a.jaPulou = true; e.soco = sorte() < .4; return e; } }   // no pulo, a Mula atira fogo, a Iara chama o pirarucu e o Saci desce com o pé
+    if (['mula', 'iara', 'saci', 'elecutror', 'boitata'].includes(a.quem)) { if (a.estado !== 'pulo') a.jaPulou = false; else if (!a.jaPulou && a.y > .3) { a.jaPulou = true; e.soco = sorte() < .4; return e; } }   // no pulo, a Mula atira fogo, a Iara chama o pirarucu o Saci desce com o pé e o Boitatá mergulha
     if (a.estado !== 'livre') { duplo = 0; return e; }
     if (duplo > 0) { duplo--; e[frente] = duplo > 5 || duplo < 3; return e; }        // aperta, solta e aperta: arrancada
     // 3) senão, escolhe um plano novo de tempos em tempos
@@ -59,7 +61,7 @@ export function novaCpu(nivel, sorte = Math.random) {
       return aperta(s < .62 ? 'soco' : 'chute');
     }
     if (dist < 2.6 && a.quem === 'iara' && podeUsar(a, 'especial2') && s < .35) return aperta('especial2');
-    if (a.quem === 'boitata' && dist > 1 && dist < 2.8 && s < .3) { if (s < .15 && podeUsar(a, 'especial3')) { plano[frente] = true; return aperta('especial2'); } if (podeUsar(a, 'especial2')) return aperta('especial2'); }
+    if (a.quem === 'boitata' && dist > 1 && dist < 2.8 && s < .3) { if (s < .1 && podeUsar(a, 'voadora')) { plano.cima = true; return aperta(frente); } if (podeUsar(a, 'especial2')) return aperta('especial2'); }
     if (a.quem === 'mula' && dist > .9 && dist < 3) { if (s < .12 && podeUsar(a, 'especial3')) { plano[frente] = true; return aperta('especial2'); } if (s < .2 && podeUsar(a, 'especial2')) return aperta('especial2'); if (s < .5 && dist < 2.2) return aperta('chute'); }
     if (dist > 2) {
       if (dist > 2.6 && s > .72) { duplo = 8; return e; }

@@ -28,19 +28,34 @@ export const FICHAS = {
   iara: {
     nome: 'Iara', couro: 1.1, velocidade: .044, altura: 1.65,
     golpes: { ...COMUNS,
-      soco:    { ...COMUNS.soco, nome: "Lâmina d'Água", curto: 'Lâmina', anim: 'soco', total: 24, ini: 7, fim: 10, alcance: 1.2 },
+      soco:    { ...COMUNS.soco, nome: "Lâmina d'Água", curto: 'Lâmina', anim: 'soco', total: 24, ini: 7, fim: 10, alcance: 1.2, segue: ['chute', 'especial1', 'especial2', 'forte'], prox: 'soco2', liga: 15 },
+      // COMBOS (vídeo aprovado pelo Rafael, 2026-12-28). A água sai do chão embaixo do rival e depois chove em cima dele: por isso usam "mira", e não alcance.
+      // "chega" = distância que o corpo procura ao emendar: se o golpe anterior afastou o rival, ela dá o passo que falta
+      soco2:   { nome: "Olho-d'Água", de: 'soco', anim: 'soco2', total: 36, ini: 11, fim: 17, alcance: 2.2, y: .5, dano: 3, trava: 26, empurra: .02, chega: 1.1, passo: .014, mira: { q: 8, min: .6, max: 2.2, raio: .6, alto: 1.4 }, segue: ['chute', 'especial1', 'especial2', 'forte'], prox: 'soco3', liga: 22 },
+      soco3:   { nome: 'Chuva', de: 'soco', anim: 'soco3', total: 57, ini: 22, fim: 37, vezes: [28, 35], alcance: 2.4, y: 1.2, dano: 2, trava: 20, empurra: .11, derruba: true, mira: { q: 9, min: .6, max: 2.4, raio: .7, alto: 2.2 } },
+      chute:   { ...COMUNS.chute, nome: "Chute d'Água", curto: 'Chute', prox: 'chute2', liga: 20 },
+      chute2:  { nome: 'Chute de Costas', de: 'chute', anim: 'chute2', total: 42, ini: 14, fim: 18, alcance: 1.5, y: 1.1, dano: 3, trava: 28, empurra: .05, chega: 1.05, passo: .045, segue: ['especial1', 'especial2', 'forte'], prox: 'chute3', liga: 28 },
+      // este canto fere, mas não atordoa: atordoar continua sendo só do poder dela
+      chute3:  { nome: 'Canto Cortante', de: 'chute', anim: 'chute3', total: 51, ini: 20, fim: 33, vezes: [25, 31], alcance: 1.7, y: 1.3, dano: 2, trava: 20, empurra: .13, derruba: true, chega: 1.1, passo: .017 },
       // TESTE, Rafael ainda não aprovou. "mergulha" = no quadro em que solta, escolhe um ponto do chão (entre min e max metros);
       // o peixe cai ali entre os quadros ini e fim da vida dele, mesmo que o rival já tenha saído
       voadora: { nome: 'Bote do Pirarucu', curto: 'Pirarucu', anim: 'aereo', total: 36, ar: true, solta: 13, projetil: { tipo: 'peixe', v: 0, y: 1.3, raio: .2, dano: 8, trava: 16, empurra: .07, sai: 0, dur: 32, mergulha: { min: .9, max: 2.7, ini: 16, fim: 24 } }, recarga: 240 },
-      especial1: { nome: 'Chicote de Cabelo', anim: 'especial1', total: 50, solta: 17, projetil: { tipo: 'agua', v: .1, y: 1.15, raio: .28, dano: 11, trava: 22, empurra: .09 }, recarga: 150 },
-      especial2: { nome: 'Canto', anim: 'especial2', total: 60, solta: 21, canto: { raio: 3, dano: 3, atordoa: 48 }, recarga: 720 },
+      especial1: { nome: 'Chicote de Cabelo', anim: 'especial1', total: 50, solta: 17, projetil: { tipo: 'agua', v: .1, y: 1.15, raio: .28, dano: 12, trava: 22, empurra: .09 }, recarga: 150 },
+      especial2: { nome: 'Canto', anim: 'especial2', total: 60, solta: 21, canto: { raio: 3, dano: 6, atordoa: 48 }, recarga: 720 },
       forte:     { nome: 'Onda Gigante', anim: 'forte', total: 102, solta: 41, projetil: { tipo: 'onda', passa: true, v: .13, y: .5, raio: .6, dano: 26, trava: 30, empurra: .15, derruba: true, forte: true } },
     } },
   saci: {
     nome: 'Saci', couro: 1.1, velocidade: .052, altura: 1.95,
     golpes: { ...COMUNS,
-      soco:      { ...COMUNS.soco, nome: 'Sopro Cortante', curto: 'Sopro' },
-      chute:     { ...COMUNS.chute, nome: 'Rasteira de Vento', curto: 'Rasteira', y: .3 },   // vai rente ao chão: pega quem agacha, e pular escapa
+      // COMBOS (aprovados pelo Rafael em vídeo, 2026-12-28): o mesmo botão três vezes. "prox" = o golpe seguinte; "liga" = quadro em que ele pode entrar;
+      // "de" = de que botão ele é. É como conversa: o segundo só fala se o primeiro encostou no rival, mesmo defendido.
+      soco:      { ...COMUNS.soco, nome: 'Sopro Cortante', curto: 'Sopro', segue: ['chute', 'especial1', 'especial2', 'forte'], prox: 'soco2', liga: 8 },
+      soco2:     { nome: 'Chute Girado', de: 'soco', anim: 'soco2', total: 32, ini: 11, fim: 15, alcance: 1.45, y: 1.1, dano: 3, trava: 21, empurra: .06, chega: 1.3, passo: .05, segue: ['chute', 'especial1', 'especial2', 'forte'], prox: 'soco3', liga: 19 },
+      soco3:     { nome: 'Soco de Vento', de: 'soco', anim: 'soco3', total: 38, ini: 10, fim: 14, alcance: 1.5, y: 1.3, dano: 5, trava: 24, empurra: .13, derruba: true, chega: 1.3, passo: .05 },
+      chute:     { ...COMUNS.chute, nome: 'Rasteira de Vento', curto: 'Rasteira', y: .3, prox: 'chute2', liga: 14 },   // vai rente ao chão: pega quem agacha, e pular escapa
+      chute2:    { nome: 'Rasteira Girada', de: 'chute', anim: 'chute2', total: 34, ini: 12, fim: 16, alcance: 1.55, y: .9, dano: 3, trava: 23, empurra: .055, passo: .055, segue: ['especial1', 'especial2', 'forte'], prox: 'chute3', liga: 19 },
+      // "sobe" = joga o rival para o alto
+      chute3:    { nome: 'Chute ao Céu', de: 'chute', anim: 'chute3', total: 46, ini: 13, fim: 18, alcance: 1.5, y: 1.5, dano: 5, trava: 26, empurra: .05, derruba: true, sobe: .1, passo: .05 },
       voadora:   { ...COMUNS.voadora, nome: 'Pé de Vento', anim: 'aereo', total: 36, ini: 9, dano: 8, recarga: 180 },
       especial1: { nome: 'Rodopio', anim: 'especial1', total: 52, ini: 12, fim: 38, alcance: 1.2, y: 1, dano: 14, trava: 24, empurra: .12, derruba: true, volta: true, recarga: 110 },
       sumico:    { nome: 'Sumiço', anim: 'sumico', total: 52, ini: 26, fim: 38, alcance: 1.2, y: 1, dano: 13, trava: 24, empurra: .12, derruba: true, volta: true, some: 12, volta_em: 24, recarga: 170 },
@@ -52,14 +67,20 @@ export const FICHAS = {
 FICHAS.boitata = {
   nome: 'Boitatá', couro: .95, velocidade: .039, altura: 2.1, raio: .95,
   golpes: {
-    soco:    { nome: 'Mordida', anim: 'soco', total: 27, ini: 8, fim: 12, alcance: 1.62, y: 1.25, dano: 7, trava: 18, empurra: .05, segue: ['soco', 'chute', 'especial1', 'especial2', 'forte'], passo: .02 },
-    chute:   { nome: 'Rabada', anim: 'chute', total: 44, ini: 13, fim: 20, alcance: 1.95, y: .8, dano: 11, trava: 23, empurra: .085, segue: ['especial1', 'especial2', 'forte'], passo: .02 },
-    voadora: { nome: 'Cabeçada', anim: 'aereo', total: 30, ini: 9, fim: 99, alcance: 1.55, y: .5, dano: 10, trava: 22, empurra: .06, ar: true },
+    soco:    { nome: 'Mordida', anim: 'soco', total: 27, ini: 8, fim: 12, alcance: 1.78, y: 1.25, dano: 7, trava: 18, empurra: .05, segue: ['chute', 'especial1', 'especial2', 'forte'], passo: .02, prox: 'soco2', liga: 16 },
+    // COMBOS (vídeo aprovado pelo Rafael, 2026-12-28)
+    soco2:   { nome: 'Caudada', de: 'soco', anim: 'soco2', total: 37, ini: 11, fim: 15, alcance: 2.15, y: 1.1, dano: 3, trava: 25, empurra: .03, chega: 1.6, segue: ['chute', 'especial1', 'especial2', 'forte'], prox: 'soco3', liga: 19 },
+    // a cauda sai do chão 2,25 m à frente do meio do corpo: "ajeita" faz o corpo escorregar até a ponta ficar embaixo do rival
+    soco3:   { nome: 'Cauda da Terra', de: 'soco', anim: 'soco3', total: 63, ini: 17, fim: 24, alcance: 2.9, y: .5, dano: 5, trava: 26, empurra: .06, derruba: true, sobe: .1, mira: { q: 2, min: 1.2, max: 3, raio: .6, alto: 1.4 }, ajeita: { ate: 16, dist: 2.25, passo: .05 } },
+    chute:   { nome: 'Bote de Lado', curto: 'Bote', anim: 'chute1', total: 40, ini: 11, fim: 15, alcance: 1.75, y: .9, dano: 11, trava: 23, empurra: .06, segue: ['especial1', 'especial2', 'forte'], passo: .02, prox: 'chute2', liga: 18 },
+    chute2:  { nome: 'Rabada em Chamas', de: 'chute', anim: 'chute2', total: 57, ini: 19, fim: 24, alcance: 2.2, y: .8, dano: 7, trava: 26, empurra: .13, derruba: true, chega: 1.75, passo: .02 },
+    // O golpe do pulo é o mergulho (escolha do Rafael, 2026-12-28): assim ele não divide mais o botão com a Subida.
+    // "desce" = começa no ar, já no quadro "de" da animação, e chega ao chão sempre em "em" quadros, não importa a altura do pulo
+    voadora: { nome: 'Mergulho na Terra', curto: 'Mergulho', anim: 'especial3', total: 132, desce: { de: 13, em: 26 }, ini: 32, fim: 50, alcance: 2.5, y: .8, dano: 12, trava: 26, empurra: .1, derruba: true, sob: [70, 76], sai_em: { q: 73, dist: 2.2 }, recarga: 240 },
     // três bolas: "soltas" são as primeiras, "solta" é a última
-    especial1: { nome: 'Cuspe de Fogo', anim: 'especial1', total: 35, solta: 14, pula: [17, 27, 62], projetil: { tipo: 'fogo', v: .115, y: 1.2, raio: .26, dano: 13, trava: 17, empurra: .045, sai: 1.35 }, recarga: 170 },
+    especial1: { nome: 'Cuspe de Fogo', anim: 'especial1', total: 35, solta: 14, pula: [17, 27, 62], projetil: { tipo: 'fogo', v: .115, y: 1.2, raio: .26, dano: 12, trava: 17, empurra: .045, sai: 1.35 }, recarga: 170 },
     // "sob" = quadros debaixo da terra: ninguém acerta. No quadro "anda.q" ele vai até perto do rival, no máximo "anda.max" metros
-    especial2: { nome: 'Subida em Espiral', anim: 'especial2', total: 120, ini: 31, fim: 56, alcance: .75, y: 1, volta: true, dano: 16, trava: 26, empurra: .11, derruba: true, sob: [20, 30], anda: { q: 25, max: 2.4 }, recarga: 180 },
-    especial3: { nome: 'Mergulho na Terra', anim: 'especial3', total: 132, ini: 32, fim: 50, alcance: 2.2, y: .8, dano: 16, trava: 26, empurra: .1, derruba: true, sob: [70, 76], sai_em: { q: 73, dist: 2.2 }, recarga: 200 },
+    especial2: { nome: 'Subida em Espiral', anim: 'especial2', total: 120, ini: 31, fim: 56, alcance: .75, y: 1, volta: true, dano: 12, trava: 26, empurra: .11, derruba: true, sob: [20, 30], anda: { q: 25, max: 2.4 }, recarga: 300 },
     // ciclones: os dois primeiros seguram o rival, o último derruba
     forte: { nome: 'Ciclone de Fogo', anim: 'forte', total: 132, soltas: [52, 64], solta: 76, projetil: { tipo: 'ciclone', v: .08, y: 1.2, raio: .5, dano: 11, trava: 34, empurra: .02, forte: true, passa: true, alto: 2.6, sai: 1.5 } },
   } };
@@ -67,12 +88,17 @@ FICHAS.boitata = {
 FICHAS.mula = {
   nome: 'Mula sem cabeça', couro: .9, velocidade: .044, altura: 1.75, raio: .8,
   golpes: {
-    soco:    { nome: 'Casco Rachador', curto: 'Casco', anim: 'soco', total: 28, ini: 13, fim: 17, alcance: 1.95, y: .3, dano: 7, trava: 19, empurra: .05, segue: ['soco', 'chute', 'especial1', 'especial2', 'forte'] },
-    // "mira": no quadro q ela escolhe o ponto do chão; o magma estoura ali, mesmo que o rival já tenha saído
-    chute:   { nome: 'Chão em Brasa', curto: 'Brasa', anim: 'chute', total: 46, ini: 28, fim: 34, alcance: 3, y: .3, dano: 11, trava: 23, empurra: .07, segue: ['especial1', 'especial2', 'forte'], mira: { q: 9, min: 1.3, max: 2.9, raio: .55, alto: 1.1 }, recarga: 90 },
+    // mais rápida que antes (acertava no quadro 13): o Rafael pediu que os golpes simples dela tenham tempo parecido com os dos outros
+    soco:    { nome: 'Casco Rachador', curto: 'Casco', anim: 'soco', total: 27, ini: 10, fim: 13, alcance: 1.66, y: .3, dano: 6, trava: 18, empurra: .05, segue: ['chute', 'especial1', 'especial2', 'forte'], prox: 'soco2', liga: 12 },
+    // COMBOS (vídeo aprovado pelo Rafael, 2026-12-28)
+    soco2:   { nome: 'Coice', de: 'soco', anim: 'soco2', total: 40, ini: 16, fim: 19, alcance: 1.8, y: 1.1, dano: 3, trava: 27, empurra: .06, chega: 1.35, passo: .042, segue: ['chute', 'especial1', 'especial2', 'forte'], prox: 'soco3', liga: 23 },
+    soco3:   { nome: 'Duas Patadas', de: 'soco', anim: 'soco3', total: 62, ini: 16, fim: 27, vezes: [24], alcance: 1.8, y: 1.3, dano: 2.5, trava: 24, empurra: .13, derruba: true, sobe: .08, chega: 1.3, passo: .06 },
+    // "mira": no quadro q ela escolhe o ponto do chão; o magma estoura ali, mesmo que o rival já tenha saído. "lava" = o jato fica em pé e barra poderes
+    chute:   { nome: 'Chão em Brasa', curto: 'Brasa', anim: 'chute1', total: 41, ini: 18, fim: 22, alcance: 3, y: .3, dano: 10, trava: 23, empurra: .04, segue: ['especial1', 'especial2', 'forte'], mira: { q: 7, min: 1.3, max: 2.9, raio: .55, alto: .7, lava: true }, recarga: 90, prox: 'chute2', liga: 22 },
+    chute2:  { nome: 'Pisão de Magma', de: 'chute', anim: 'chute2', total: 48, ini: 15, fim: 19, alcance: 1.95, y: .3, dano: 7, trava: 28, empurra: .07, derruba: true, sobe: .1, chega: 1.5, passo: .035 },
     // no ar ela atira o fogo na diagonal; ao cair, ele se espalha no chão ("espalha" = metros)
     voadora: { nome: 'Labareda', anim: 'aereo', total: 34, ar: true, solta: 14, projetil: { tipo: 'labareda', v: .12, vy: -.11, y: 1.25, raio: .3, dano: 8, trava: 21, empurra: .07, sai: .6, espalha: .7 }, recarga: 120 },
-    especial1: { nome: 'Coice de Pedra', anim: 'especial1', total: 70, soltas: [33, 36], solta: 39, projetil: { tipo: 'pedra', v: .16, ys: [1.15, 1.42, .8], raio: .2, dano: 5, trava: 18, empurra: .055, sai: .95 }, recarga: 200 },
+    especial1: { nome: 'Coice de Pedra', anim: 'especial1', total: 70, soltas: [33, 36], solta: 39, projetil: { tipo: 'pedra', v: .16, ys: [1.15, 1.42, .8], raio: .2, dano: 4.5, trava: 18, empurra: .055, sai: .95 }, recarga: 200 },
     // "sob" + "ceu" = fora do cenário, lá em cima: ninguém acerta
     especial2: { nome: 'Esmagar', anim: 'especial2', total: 114, ini: 62, fim: 67, alcance: 1.15, y: .3, volta: true, dano: 16, trava: 28, empurra: .12, derruba: true, sob: [28, 57], ceu: true, anda: { q: 38, max: 11, antes: .5 }, recarga: 200 },
     // "corre" = investida. "freia" = quadro em que começa a parar, também quando bate em defesa ou parede
@@ -86,19 +112,32 @@ FICHAS.mula = {
 FICHAS.elecutror = {
   nome: 'Elecutror', chefe: true, couro: .64, velocidade: .041, altura: 1.95, raio: .45,
   golpes: {
-    soco:    { nome: 'Choque', anim: 'soco', total: 28, ini: 8, fim: 11, alcance: 1.3, y: 1.25, dano: 6, trava: 18, empurra: .05, segue: ['soco', 'chute', 'especial1', 'especial2', 'forte'], passo: .02 },
-    chute:   { nome: 'Bênção Quádrupla', curto: 'Bênção', anim: 'chute', total: 63, ini: 16, fim: 39, vezes: [23, 29, 36], alcance: 1.9, y: .9, dano: 3.5, trava: 17, empurra: .09, segue: ['especial1', 'especial2', 'forte'], recarga: 90 },
+    soco:    { nome: 'Choque', anim: 'soco', total: 28, ini: 8, fim: 11, alcance: 1.3, y: 1.25, dano: 6, trava: 18, empurra: .05, segue: ['chute', 'especial1', 'especial2', 'forte'], passo: .02, prox: 'soco2', liga: 18 },
+    // COMBOS (vídeo aprovado pelo Rafael, 2026-12-28)
+    soco2:   { nome: 'Leque de Luz', de: 'soco', anim: 'soco2', total: 36, ini: 12, fim: 20, vezes: [17], alcance: 2, y: 1.1, dano: 1.5, trava: 26, empurra: .02, passo: .011, segue: ['chute', 'especial1', 'especial2', 'forte'], prox: 'soco3', liga: 24 },
+    soco3:   { nome: 'Raio do Céu', de: 'soco', anim: 'soco3', total: 60, ini: 22, fim: 25, alcance: 3, y: 1, dano: 5, trava: 26, empurra: .08, derruba: true, sobe: .08, mira: { q: 6, min: .5, max: 3, raio: .6, alto: 3 } },
+    chute:   { nome: 'Bênção Quádrupla', curto: 'Bênção', anim: 'chute', total: 63, ini: 16, fim: 39, vezes: [23, 29, 36], alcance: 1.9, y: .9, dano: 3.5, trava: 17, empurra: .06, segue: ['especial1', 'especial2', 'forte'], recarga: 90, prox: 'chute2', liga: 43 },
+    chute2:  { nome: 'Círculo', de: 'chute', anim: 'chute2', total: 45, ini: 24, fim: 27, alcance: 3, y: .4, dano: 3, trava: 28, empurra: 0, mira: { q: 8, min: .6, max: 3, raio: .72, alto: 1 }, segue: ['especial1', 'especial2', 'forte'], prox: 'chute3', liga: 28 },
+    // sem "q": a grade sobe no mesmo lugar em que o círculo foi riscado
+    chute3:  { nome: 'Grade', de: 'chute', anim: 'chute3', total: 69, ini: 28, fim: 48, vezes: [34, 40, 46], alcance: 3, y: 1.1, dano: 1.5, trava: 18, empurra: .13, derruba: true, sobe: .08, mira: { raio: .72, alto: 2.2 } },
     voadora: { nome: 'Ascensão', anim: 'aereo', total: 48, ini: 14, fim: 99, alcance: .95, volta: true, y: .3, dano: 9, trava: 22, empurra: .07, ar: true },
     // o raio sai da testa e cruza a arena na altura do peito: quem agacha escapa
-    especial1: { nome: 'Raio da Testa', anim: 'especial1', total: 78, ini: 28, fim: 54, alcance: 11.5, y: 1.35, dano: 12, trava: 24, empurra: .1, derruba: true, recarga: 200 },
+    especial1: { nome: 'Raio da Testa', anim: 'especial1', total: 78, ini: 28, fim: 54, alcance: 11.5, barra: true, y: 1.35, dano: 12, trava: 24, empurra: .1, derruba: true, recarga: 200 },
     // quem pula, defende ou está longe não é agarrado
     especial2: { nome: 'Manto de Cabos', anim: 'especial2', total: 114, fim: 88, agarra: { q: 43, alcance: 2.9, perto: 1.45, choques: [57, 67, 77, 87], dano: 4 }, recarga: 280 },
     // um tiro por monitor; quem está no alto do pulo escapa
-    especial3: { nome: 'Vitral', anim: 'especial3', total: 126, ini: 47, fim: 92, vezes: [54, 61, 68, 76, 83, 90], seguidos: true, alcance: 4.6, y: .5, dano: 2.3, trava: 14, empurra: .09, recarga: 260 },
+    especial3: { nome: 'Vitral', anim: 'especial3', total: 126, ini: 47, fim: 92, vezes: [54, 61, 68, 76, 83, 90], seguidos: true, barra: true, alcance: 4.6, y: .5, dano: 2.3, trava: 14, empurra: .09, recarga: 260 },
     forte: { nome: 'Tempestade Total', anim: 'forte', total: 204, vendaval: { ini: 62, fim: 145, puxa: .05, raio: 2.9, dano: 4.6, cada: 14 } },
     fase2: { nome: 'Poças Elétricas', anim: 'fase2', total: 132, ini: 69, fim: 104, fase: true, pocas: 34, dano: 14, trava: 26, empurra: .08, derruba: true, recarga: 540 },
   } };
 export const FASE2 = 50;             // com esta vida ou menos, a chefe usa as poças
+// PROJÉTEIS SE ANULAM (pedido do Rafael, 2026-12-28): todo poder lançado que encontra outro some junto com ele, como duas bolas de neve no ar.
+// "peso" = quanto cada um aguenta: as três pedras da Mula valem uma bola inteira, e os três ciclones valem uma onda ou uma roda de fogo.
+// Golpe FORTE contra poder comum: o comum some e o forte continua, porque custou uma barra cheia. Forte contra forte: os dois somem.
+const PESO = { pedra: 1, ciclone: 1 }, pesa = p => p.peso ??= PESO[p.tipo] || 3;
+// a faixa de altura que cada um ocupa: só se encontram se passam na mesma altura
+const faixa = p => p.tipo === 'lava' ? [0, 2] : p.mergulha ? [0, 3] : p.passa ? [0, (p.alto || 1.05) + .2] : [p.y - p.raio, p.y + p.raio];
+const vale = p => !p.fim && (!p.mergulha || (p.idade >= p.mergulha.ini - 6 && p.idade <= p.mergulha.fim));   // o peixe só conta quando já está caindo
 // tamanho da roda de fogo na idade dada: abre depressa e vai freando, como onda de pedra na água
 const abreRoda = p => .3 + p.raio * (1 - Math.pow(1 - Math.min(1, p.idade / p.dur), 1.7));
 // quanto da investida já foi percorrido (0 a 1): arranca, corre reto e escorrega até parar
@@ -142,10 +181,16 @@ export function podeUsar(a, nome) {
 function comeca(l, i, nome) {
   const a = l.lutadores[i], g = FICHAS[a.quem].golpes[nome];
   muda(a, 'golpe', g.anim, g.total); a.golpe = g; a.nomeGolpe = nome; a.acertou = false; a.tocou = false; a.prendeu = false; a.pocas = []; a.buffer = null;
-  a.corre = 0; if (nome !== 'soco') a.socos = 0;
+  a.barrou = undefined; a.apagou = false; a.folga = 0; a.corre = 0; if (nome !== 'soco') a.socos = 0;
   if (a.y <= 0) a.vx = a.vx * .5 + (g.passo || 0) * a.lado;      // o corpo entra no golpe em vez de estacar
+  if (g.de) { const r = l.lutadores[1 - i];
+    if (g.chega) a.vx = a.lado * Math.min(.13, Math.max(g.passo || 0, (Math.abs(r.x - a.x) - g.chega - extra(r)) * .16));
+    if (r.estado === 'dano') r.dur = Math.max(r.dur, r.q + g.ini + 4);   // quem continua o combo segura o rival até o golpe seguinte chegar; quem para não ganha nada com isso. Rival que defendeu fica livre para sair
+  }
   if (g.recarga) a.recarga[nome] = g.recarga;
-  a.repete = a.ultimo === nome ? a.repete + 1 : 0; a.ultimo = nome; a.repeteQ = ESQUECE; a.conta++;
+  if (g.desce) { a.q = g.desce.de; a.vy = GRAVIDADE * g.desce.em / 2 - a.y / g.desce.em; }   // velocidade certa para tocar o chão na hora do mergulho
+  if (!g.de) { a.repete = a.ultimo === nome ? a.repete + 1 : 0; a.ultimo = nome; }   // os elos do combo contam como um golpe só: repetir o combo inteiro também enfraquece
+  a.repeteQ = ESQUECE; a.conta++;
   if (nome === 'forte') { a.poder = 0; l.pausa = 14; evento(l, 'forteComeca', { i }); }
   evento(l, 'golpe', { i, nome });
 }
@@ -165,9 +210,9 @@ function atinge(l, i, g, x, y) {
   const dano = g.dano * f * Math.max(.5, 1 - (d.combo - 1) * .12);   // golpes em sequência perdem força
   d.vida = Math.max(0, d.vida - dano * (FICHAS[d.quem].couro || 1));
   a.poder = g.forte || f < 1 ? a.poder : Math.min(PODER, a.poder + dano * 1.5); d.poder = Math.min(PODER, d.poder + dano * 1.1);
-  const cai = g.derruba || d.vida <= 0 || d.y > .05 || d.combo >= MAX_COMBO;
+  const cai = g.derruba || d.vida <= 0 || d.y > .05 || (d.combo >= MAX_COMBO && !g.de);   // os elos têm fim próprio: o último derruba
   if (g.forte && d.quem === 'saci') { d.semGorro = 360; evento(l, 'gorro', { i: 1 - i }); }
-  if (cai) { muda(d, 'queda', 'queda', 72); d.vy = Math.max(d.vy, .06); }
+  if (cai) { muda(d, 'queda', 'queda', 72); d.vy = Math.max(d.vy, g.sobe || .06); }
   else muda(d, 'dano', 'dano', Math.round(g.trava * Math.max(.6, f)));
   d.vx = dir * g.empurra; d.lado = -dir;
   if (f < 1 && !g.projetil && a.y <= 0) a.vx = -dir * .07;   // golpe repetido também joga quem bate para trás: acaba a sequência
@@ -179,12 +224,21 @@ function atinge(l, i, g, x, y) {
 }
 const topo = a => a.y + (a.estado === 'queda' ? .4 : a.agachado ? .85 : FICHAS[a.quem].altura);
 
+// O raio e os tiros da Elecutror são linhas retas, não bolas: se há um poder no caminho, antes do rival, a descarga para nele
+function barraDescarga(l, i, g) {
+  const a = l.lutadores[i], r = l.lutadores[1 - i], ate = Math.min(g.alcance, (r.x - a.x) * a.lado > 0 && !r.agachado ? (r.x - a.x) * a.lado : 99), [y0, y1] = g.seguidos ? [0, 1.5] : [a.y + g.y - .35, a.y + g.y + .35], y = g.seguidos ? 1 : a.y + g.y;
+  let p = null; for (const o of l.projeteis) { const d = (o.x - a.x) * a.lado, [de, alto] = faixa(o); if (o.dono !== i && vale(o) && d > 0 && d <= ate + .3 && y1 > de && y0 < alto && (!p || d < (p.x - a.x) * a.lado)) p = o; }
+  if (!p) return;
+  a.folga = Math.max(0, (a.folga || 3) - (p.forte ? 3 : pesa(p))); a.acertou = true; a.barrou = p.x; if (!p.forte) some(l, p, p.x); evento(l, 'anulou', { x: p.x, y, a: 'raio', b: p.tipo });
+}
+// um poder some: avisa a tela, e a lava apagada também deixa de ferir
+function some(l, p, x) { p.fim = true; if (p.tipo === 'lava') { const d = l.lutadores[p.dono]; if (d.golpe?.mira?.lava) d.acertou = d.apagou = true; } evento(l, 'estourou', { x, y: p.passa ? .8 : p.mergulha ? 1.2 : p.y, tipo2: p.tipo, anulado: true }); }
 function passoLutador(l, i, e) {
   const a = l.lutadores[i], r = l.lutadores[1 - i], f = FICHAS[a.quem];
   a.q++; if (a.invencivel) a.invencivel--; if (a.semGorro) { a.semGorro--; if (!a.semGorro) evento(l, 'gorroVoltou', { i }); }
   for (const k in a.recarga) if (a.recarga[k] > 0) a.recarga[k]--;
   if (a.repeteQ > 0 && --a.repeteQ === 0) { a.repete = 0; a.ultimo = ''; }
-  a.noAr = l.projeteis.some(p => p.dono === i && !p.passa);
+  a.noAr = l.projeteis.some(p => p.dono === i && !p.passa && p.tipo !== 'lava');
   // guarda o último botão por alguns quadros, como quem deixa o pedido no balcão
   for (const b of BOTOES) if (e[b] && !a.antes[b]) { a.buffer = b; a.bufferQ = GUARDA_COMANDO; a.bufferDir = e.esq !== e.dir ? (e.dir ? 1 : -1) : 0; }
   if (a.bufferQ > 0 && --a.bufferQ === 0) a.buffer = null;
@@ -222,6 +276,7 @@ function passoLutador(l, i, e) {
   } else if (a.estado === 'golpe') {
     const g = a.golpe, q = a.q;
     // emendar: se o golpe encostou, o próximo pode sair antes de este terminar
+    if (a.tocou && g.prox && a.buffer === (g.de || a.nomeGolpe) && q >= g.liga) { a.lado = Math.sign(r.x - a.x) || a.lado; return comeca(l, i, g.prox); }
     if (a.tocou && g.segue && g.segue.includes(a.buffer) && q > g.ini + 1 && podeUsar(a, pedido) && !(pedido === 'soco' && ++a.socos > 2)) { a.lado = Math.sign(r.x - a.x) || a.lado; return comeca(l, i, pedido); }
     if (g.some && q === g.some) { a.escondido = true; evento(l, 'sumiu', { i }); }
     if (g.volta_em && q === g.volta_em) {        // reaparece do outro lado do rival, ou longe se pediu para trás
@@ -235,6 +290,7 @@ function passoLutador(l, i, e) {
     if (g.sob) { const antes = a.sob; a.sob = q >= g.sob[0] && q <= g.sob[1]; if (antes !== a.sob) evento(l, g.ceu ? 'ceu' : 'terra', { i, x: a.x, entra: a.sob }); }
     if (g.anda && q === g.anda.q) { const d = r.x - a.x; a.lado = Math.sign(d) || a.lado; a.x += Math.sign(d) * Math.min(Math.max(0, Math.abs(d) - (g.anda.antes || 0)), g.anda.max); }
     if (g.mira && q === g.mira.q) a.mira = a.x + a.lado * Math.max(g.mira.min, Math.min(g.mira.max, (r.x - a.x) * a.lado));
+    if (g.ajeita && q > g.mira.q && q <= g.ajeita.ate) { const falta = a.mira - a.lado * g.ajeita.dist - a.x; a.x += Math.sign(falta) * Math.min(Math.abs(falta), g.ajeita.passo); }
     if (g.corre && q > g.corre.ini && q <= g.corre.fim) {
       const s = x => galope(x / g.total * 1.5), parede = c => Math.abs(c.x) >= ARENA - .01;
       a.x += a.lado * g.corre.dist * (s(q) - s(q - 1)); a.vx = 0;
@@ -246,11 +302,13 @@ function passoLutador(l, i, e) {
       if (Math.abs(a.x - r.x) < perto) a.x = r.x + s * perto; if (Math.abs(a.x) > ARENA) { a.x = Math.sign(a.x) * ARENA; if (Math.abs(a.x - r.x) < perto) a.x = r.x - Math.sign(a.x) * perto; }
       a.lado = Math.sign(r.x - a.x) || a.lado;
     }
-    if (g.vezes?.includes(q)) a.acertou = false;               // nova descarga do mesmo golpe
+    if (g.vezes?.includes(q)) { a.acertou = false; a.folga = 0; a.barrou = undefined; }               // nova descarga do mesmo golpe
+    if (g.mira?.lava && q === g.ini - 1) l.projeteis.push({ id: l.proximoId++, dono: i, tipo: 'lava', v: 0, vx: 0, raio: g.mira.raio, x: a.mira, y: .6, idade: 0, dur: 27, lado: a.lado });   // a lava em pé: quem fere é o golpe; isto só barra poderes. Nasce um quadro antes, para um poder conseguir apagá-la a tempo
+    if (g.barra && (!a.acertou || a.folga > 0) && q >= g.ini && q <= g.fim) barraDescarga(l, i, g);
     if (g.alcance && !a.acertou && q >= g.ini && q <= g.fim) {
       const dx = (r.x - a.x) * a.lado, perto = g.volta ? Math.abs(dx) : dx, y = a.y + g.y;
       const pega = g.mira ? Math.abs(r.x - a.mira) <= g.mira.raio + extra(r) * .8 && r.y < g.mira.alto : perto > -.2 && perto <= g.alcance + .28 + extra(r) && y < topo(r) + .1 && y > r.y - .35;
-      const fim = !g.vezes || q >= g.vezes.at(-1), bate = g.vezes ? { ...g, empurra: fim ? g.empurra : .012, derruba: g.seguidos && fim } : g;   // só a última descarga empurra
+      const fim = !g.vezes || q >= g.vezes.at(-1), bate = g.vezes ? { ...g, empurra: fim ? g.empurra : .012, derruba: fim && (g.seguidos || g.derruba) } : g;   // só a última descarga empurra
       if (pega && g.seguidos) r.combo = Math.min(r.combo, 1);
       if (pega)
         if (atinge(l, i, bate, r.x - Math.sign(r.x - a.x) * .25, Math.max(.4, y + (g.seguidos ? .6 : 0)))) { a.acertou = true; a.tocou = true; if (g.corre && r.estado === 'defesa' && a.q < g.corre.freia) a.q = g.corre.freia; }
@@ -335,8 +393,19 @@ function mover(l) {
 }
 
 function passoProjeteis(l) {
+  for (const p of l.projeteis) { p.x += p.vx; p.idade++; if (p.vy) p.y += p.vy; }
+  // primeiro os poderes se encontram, depois acertam as pessoas: quem defendeu com outro poder não apanha
+  for (const p of l.projeteis) for (const o of l.projeteis) if (p.dono < o.dono && vale(p) && vale(o)) {
+    // a roda da Mula é um anel que cresce: o encontro é na borda dela
+    const [w, z] = o.tipo === 'roda' ? [o, p] : [p, o], x = w.tipo === 'roda' ? w.x + Math.sign(z.x - w.x) * abreRoda(w) : w.x, fp = faixa(p), fo = faixa(o);
+    if (Math.abs(x - z.x) > Math.max(.5, p.raio * (p.tipo === 'roda' ? 0 : 1) + o.raio * (o.tipo === 'roda' ? 0 : 1)) || fp[0] > fo[1] + .3 || fo[0] > fp[1] + .3) continue;
+    const m = (z.x + x) / 2, menor = Math.min(pesa(p), pesa(o));
+    if (!p.forte === !o.forte) { p.peso -= menor; o.peso -= menor; for (const k of [p, o]) if (k.peso <= 0) some(l, k, k.tipo === 'roda' ? m : k.x); }
+    else some(l, p.forte ? o : p, m);
+    evento(l, 'anulou', { x: m, y: Math.min(1.5, Math.max(.6, (p.passa ? o.y : p.y))), a: p.tipo, b: o.tipo });
+  }
   for (const p of l.projeteis) {
-    p.x += p.vx; p.idade++; if (p.vy) p.y += p.vy;
+    if (p.fim || p.tipo === 'lava') { if (p.idade >= p.dur) p.fim = true; continue; }
     const r = l.lutadores[1 - p.dono], caiu = p.vy && p.y < .3, pega = p.mergulha ? p.idade >= p.mergulha.ini && p.idade <= p.mergulha.fim && Math.abs(p.x - r.x) < p.raio + .3 + extra(r) * .6 : p.tipo === 'roda' ? Math.abs(Math.abs(p.x - r.x) - abreRoda(p)) < .35 + extra(r) * .5 && r.y < p.alto
       : caiu ? Math.abs(p.x - r.x) < p.espalha + .3 + extra(r) * .6 && r.y < .6 : Math.abs(p.x - r.x) < p.raio + .3 + extra(r) * .6 && (p.passa ? r.y < (p.alto || 1.05) : p.y - p.raio < topo(r) && p.y + p.raio > r.y);
     if (!p.bateu && pega && atinge(l, p.dono, { ...p.golpe, projetil: true }, p.tipo === 'roda' ? r.x : p.x, p.passa ? r.y + 1 : p.y)) {
@@ -344,10 +413,6 @@ function passoProjeteis(l) {
     }
     if (caiu && !p.fim) { p.fim = true; evento(l, 'estourou', { x: p.x, y: .3, tipo2: p.tipo }); }
     if (Math.abs(p.x) > ARENA + 2.5 || p.idade >= p.dur) p.fim = true;
-  }
-  // dois poderes que se cruzam se anulam; a onda passa por cima dos pequenos
-  for (const p of l.projeteis) for (const o of l.projeteis) if (p.dono < o.dono && !p.fim && !o.fim && !p.mergulha && !o.mergulha && Math.abs(p.x - o.x) < .5) {
-    for (const z of [p, o]) if (!z.passa) { z.fim = true; evento(l, 'estourou', { x: z.x, y: z.y, tipo2: z.tipo }); }
   }
   l.projeteis = l.projeteis.filter(p => !p.fim);
 }
