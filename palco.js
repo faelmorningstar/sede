@@ -1,6 +1,7 @@
 // PALCO: cenário, luz, câmera lateral e contorno dos personagens.
 // Ele só LÊ o que as regras decidiram; nunca muda vida, dano ou posição.
 import * as THREE from 'three';
+import { Calma } from './calma.js';
 import { Efeitos } from './efeitos.js';
 import { Serpente } from './serpente.js';
 import { Magma } from './magma.js';
@@ -11,6 +12,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Vento } from './vento.js';
 const PAPEL = 0xefe0c0, TINTA = 0x1a1512, ABERTURA = 32, TAN = Math.tan(ABERTURA / 2 * Math.PI / 180);
 // Lutadores grandes: sombra maior e câmera mais longe (em metros), conforme o golpe
+const CABECA = { boitata: .55, mula: .8, elecutror: .5 };   // quanto o desenho passa do osso da cabeça (chama, chifre de fogo, auréola)
 const GRANDES = { boitata: { sombra: 2.3, camera: 1.25, menu: .7, golpe: { especial2: 2.3, forte: 1.8, especial3: 1.5 }, vitoria: [8, 3.4], estrela: .8 }, mula: { sombra: 1.7, camera: 1.1, menu: .5, golpe: { especial2: 1.7, forte: 2.4, especial1: 1.3 }, vitoria: [7.6, 3.2], estrela: .7 }, elecutror: { sombra: 1.25, camera: .75, menu: .45, golpe: { forte: 2.2, especial3: 1.3, voadora: 1.3 }, vitoria: [7, 3], estrela: .5 } };
 
 // Linha em volta dos personagens: desligada por decisão do Rafael (2026-12-27). Trocar para true traz as duas linhas de volta.
@@ -102,7 +104,7 @@ export class Palco {
     else if (e.tipo === 'forteComeca') this.foco = { i: e.i, t: .4 };
     else if (e.tipo === 'gorro') { const p = b.nome.gorro.getWorldPosition(new THREE.Vector3()); this.gorro = { p, v: new THREE.Vector3(-a.lado * 1.6, 3.4, .5), giro: 0, i: e.i }; }
   }
-  atualiza(l, dt, { menu = false, rodape = 0, lados = 0, topo = 0, alfa = 1 } = {}) {
+  atualiza(l, dt, { menu = false, rodape = 0, lados = 0, topo = 0, perto = null, alfa = 1 } = {}) {
     // A luta anda em 60 passos por segundo, mas a tela pode mostrar 75, 120 ou 144. Aqui se desenha
     // o ponto intermediário entre o passo anterior e o atual, como os quadros do meio num desenho animado.
     const meio = (antes, agora) => antes === undefined || Math.abs(agora - antes) > .5 ? agora : antes + (agora - antes) * alfa;
@@ -129,11 +131,25 @@ export class Palco {
     const noite = Math.max(this.temMula ? this.magma.noite : 0, this.temBoitata ? this.fogo.noite : 0, this.temChefe ? this.raios.noite : 0); if (noite !== this.noite) { this.noite = noite; const f = this.cenario3d.ficha; for (const n of ['chave', 'contra']) this.luzes[n].intensity = f[n][1] * (1 - .35 * noite); this.luzes.ceu.intensity = f.ceu[2] * (1 - .35 * noite); const N = f.noite; this.fundo.set(f.fundo); this.fundo.setRGB(this.fundo.r * (1 + (N[0] ** 2.2 - 1) * noite), this.fundo.g * (1 + (N[1] ** 2.2 - 1) * noite), this.fundo.b * (1 + (N[2] ** 2.2 - 1) * noite)); }
     // câmera: segue o meio dos dois e se afasta quando eles se separam, como um cinegrafista de futebol
     const sep = Math.abs(a.x - b.x), asp = this.cam.aspect * (1 - lados); let cx = (a.x + b.x) / 2, grande = vistos.reduce((g, c) => { const G = GRANDES[c.quem]; return G ? Math.max(g, G.golpe[c.nomeGolpe] || (menu ? G.menu : G.camera)) : g; }, 0), d = grande + Math.max(menu ? 5 : 5.9, (menu ? (lados ? 1.42 : 1.75) : 1.3) / (1 - rodape) / TAN, (sep + 2.6 + (grande ? 1.3 : 0)) / (2 * TAN * asp)), alto = Math.max(0, Math.min(a.y, b.y) * .3 + Math.max(a.y, b.y) * .42);
+    // CELULAR DEITADO: a tela é baixa, então a câmera chega mais perto. A largura que conta é só a do meio (perto.livre), entre o direcional e os botões;
+    // e como os botões ocupam mais que o direcional, a cena anda um pouco para o lado dele (perto.lado).
+    // Quando eles se afastam muito, a câmera usa a tela toda e o chão sobe, para ninguém ficar minúsculo atrás dos controles.
+    if (perto) { const g = Math.min(1, Math.max(0, (sep - 3.4) / 3.2)), s = g * g * (3 - 2 * g), livre = perto.livre + (.74 - perto.livre) * s; rodape += .17 * s; d = Math.max(grande ? 5.6 + grande : 4.9, (sep + 1.3 + (grande ? 1.5 : 0)) / (2 * TAN * asp * livre)); cx += perto.lado * d * TAN * asp; }
     if (l.projeteis.some(p => p.tipo === 'peixe') || vistos.some(c => c.quem === 'iara' && c.nomeGolpe === 'voadora')) { d += 1.7; alto *= .3; }   // o pirarucu sai acima da cabeça dela
     if (this.foco) { this.foco.t -= dt; if (this.foco.t > 0) { cx = vistos[this.foco.i].x * .75 + cx * .25; if (!GRANDES[vistos[this.foco.i].quem]) d *= .84; } else this.foco = null; }
     if (l.fase === 'fim' && l.faseQ > 70 && l.vencedor >= 0) { cx = l.lutadores[l.vencedor].x; const [longe, vao] = GRANDES[l.lutadores[l.vencedor].quem]?.vitoria || [5.6, 2.2]; d = Math.max(longe, vao / (2 * TAN * asp)); alto += .1; }
     if (topo) d = Math.max(d, (grande ? 3.4 : 2.8) / (2 * TAN * Math.max(.2, 1 - rodape - topo)));   // fim de luta: quem venceu cabe entre as barras e a moldura do resultado
-    const k = 1 - Math.exp(-dt * (this.foco ? 11 : 7)); this.cx += (cx - this.cx) * k; this.dist += (d - this.dist) * k; this.altura += (alto - this.altura) * k;
+    if (this.calmo) { this.tremor = 0; if (this.foco) this.foco.t = 0; } this.passou = dt;
+    // CELULAR DEITADO: ninguém pode passar por trás das barras de vida. A câmera olha onde está a cabeça mais alta; se ela for entrar no placar,
+    // primeiro a imagem sobe (sem tirar do chão quem ficou embaixo) e, se não bastar, a câmera se afasta. Sobe depressa e volta devagar.
+    let pressa = 0;
+    if (perto && l.fase !== 'fim') {
+      let cabeca = 0; vistos.forEach((c, i) => { if (c.sob || c.escondido) return; cabeca = Math.max(cabeca, this.bonecos[i].posicaoOsso('cabeca', this.v).y + (CABECA[c.quem] || .3) + Math.max(0, c.vy || 0) * 7); }); cabeca = Math.min(cabeca, 5.2);
+      const cabe = 1 - perto.hud - .02, chao = .5, precisa = (cabeca + chao) / (2 * TAN * cabe); if (precisa > d) d = precisa;
+      const m = d * TAN, falta = cabeca - m * (1 - 2 * (1 - cabe)) - (m * (1 - 2 * rodape) - .42); alto = Math.max(falta, Math.min(alto, Math.max(0, 2 * m * rodape + .07)));   // o segundo termo segura os pés do rival dentro da tela
+      if (d > this.dist + .02 || alto > this.altura + .02) pressa = 22;
+    }
+    const k = 1 - Math.exp(-dt * Math.max(pressa, this.calmo ? 3 : this.foco ? 11 : perto ? 5 : 7)); this.cx += (cx - this.cx) * (pressa ? 1 - Math.exp(-dt * 7) : k); this.dist += (d - this.dist) * k; this.altura += (alto - this.altura) * k;
     this.tremor *= Math.exp(-dt * 9); const t = this.tremor, meia = this.dist * TAN, y = meia * (1 - 2 * rodape) - (menu ? .14 : .42) + this.altura;
     this.cam.position.set(this.cx + (Math.random() - .5) * t, y + .45 + (Math.random() - .5) * t, this.dist); this.cam.lookAt(this.cx, y, 0);
     this.cenario3d.passo(dt, this.cx, noite, this.cam.position.y);
@@ -144,9 +160,16 @@ export class Palco {
     if (c.semGorro <= 0) { this.gorro = null; return; }
     o.position.copy(o.parent.worldToLocal(g.p.clone())); if (!volta) o.rotateZ(g.giro); o.updateMatrixWorld(true);
   }
+  // Opção "Menos clarões": só existe quando alguém liga; desligada, não custa nada e o desenho é o de sempre.
+  // Primeiro o cenário e os efeitos, já acalmados; depois os lutadores por cima, sempre nítidos, para ninguém perder o rival de vista.
+  desenhaCalmo() {
+    const corpos = this.bonecos.map(b => b.grupo), so = f => { const v = this.cena.children.map(o => o.visible); this.cena.children.forEach(o => { o.visible = o.visible && f(o); }); this.r.render(this.cena, this.cam); this.cena.children.forEach((o, i) => { o.visible = v[i]; }); };
+    so(o => !corpos.includes(o)); (this.calma ??= new Calma()).aplica(this.r, this.passou || 0); so(o => o.isLight || corpos.includes(o));
+  }
+  poeCalmo(v) { this.calmo = v; this.calma?.recomeca(); }
   desenha() {
     this.r.info.reset();
-    if (!CONTORNO) { this.contorno.visible = false; this.r.setClearColor(this.fundo); this.r.clear(); this.r.render(this.cena, this.cam); return; }   // sem a linha, a cena é desenhada uma vez só, e não duas
+    if (!CONTORNO) { this.contorno.visible = false; this.r.setClearColor(this.fundo); this.r.clear(); if (this.calmo) this.desenhaCalmo(); else this.r.render(this.cena, this.cam); return; }   // sem a linha, a cena é desenhada uma vez só, e não duas
     const fundo = this.contorno.visible; this.contorno.visible = false;
     this.cam.layers.set(1); this.cena.overrideMaterial = this.branco; this.r.setRenderTarget(this.carimbo); this.r.setClearColor(0x000000); this.r.clear(); this.r.render(this.cena, this.cam);
     this.cena.overrideMaterial = null; this.cam.layers.set(0); this.contorno.visible = fundo; this.r.setRenderTarget(null); this.r.setClearColor(this.fundo); this.r.clear(); this.r.render(this.cena, this.cam);
