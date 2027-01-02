@@ -25,7 +25,6 @@ let palco, bonecos, luta, cpu, tela = 'carregando', acumulado = 0, antes = 0, pa
 const soToque = () => matchMedia('(pointer:coarse)').matches, dedo = () => soToque() && op.modo === 'sozinho';
 // ordem dos desenhos na tira golpes-<quem>.webp
 const ORDEM = ['soco', 'chute', 'voadora', 'especial1', 'sumico', 'especial2', 'especial3', 'forte'];
-const outro = () => op.rival;
 const separa = mudou => { if (op.rival === 'elecutror' && (!chefeLivre() || op.modo === 'dois')) op.rival = HEROIS.find(q => q !== op.quem); if (op.quem === op.rival) op[mudou === 'rival' ? 'quem' : 'rival'] = ['iara', 'saci', 'boitata', 'mula'].find(q => q !== op[mudou === 'rival' ? 'rival' : 'quem']); };   // cada um tem um só corpo 3D, então os dois precisam ser diferentes
 function mostra(t) { tela = t; corpo.dataset.tela = t; ativo.sim = t === 'luta' && !pausado; solta(); confereGiro(); }
 function desenhaOpcoes() {
@@ -129,6 +128,7 @@ function atualizaBotoes(a, dt) {
 }
 function mostraNome(n) { const g = FICHAS[op.quem].golpes[n]; texto($('nomeGolpe'), g.nome || { soco: 'Soco', chute: 'Chute', voadora: 'Voadora' }[n]); $('nomeGolpe').className = 'on'; nomeT = .9; }
 // as peças de madeira são buscadas já no menu: na hora da luta estão prontas, sem aparecer de repente
+// eslint-disable-next-line no-unused-vars -- a lista segura as imagens na memória: sem ela, o navegador poderia descartá-las
 const PECAS = ['barra', 'barra-elecutror', 'tecla', 'placa', 'anel', ...HEROIS.map(q => 'golpes-' + q), 'botao-aceso', 'botao-fundo', ...[...HEROIS, 'elecutror'].map(q => 'simbolo-' + q)].map(n => { const im = new Image(); im.src = `interface/${n}.webp`; return im; });
 let botoes; function montaBotoesToque() {
   const quem = op.quem; $('botoes').className = quem; $('nomeGolpe').className = '';

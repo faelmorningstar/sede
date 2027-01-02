@@ -10,7 +10,7 @@ l=pronta();roda(l,40,q=>[E({soco:q==0}),E({baixo:true})]);assert.equal(l.lutador
 l=pronta();let ev=roda(l,200,q=>[E({soco:q==0,chute:q==12,especial1:q==30}),N()]);console.log('combo',ev.filter(e=>e.tipo=='acertou').map(e=>e.combo+':'+e.dano.toFixed(1)));
 l=pronta('iara','saci',2);ev=roda(l,120,q=>[E({especial2:q==0}),E({dir:true})]);assert(ev.some(e=>e.tipo=='atordoou'));
 for(const quem of ['iara','saci']){l=pronta(quem,quem=='iara'?'saci':'iara',4);l.lutadores[0].poder=100;ev=roda(l,260,q=>[E({forte:q==0}),N()]);console.log(quem,'forte',100-l.lutadores[1].vida,ev.map(e=>e.tipo).join(' '))}
-l=pronta('iara','saci',3);l.lutadores[0].poder=100;ev=roda(l,150,q=>[E({forte:q==0}),E({cima:q==58})]);console.log('pular a onda, vida:',l.lutadores[1].vida);
+l=pronta('iara','saci',3);l.lutadores[0].poder=100;roda(l,150,q=>[E({forte:q==0}),E({cima:q==58})]);console.log('pular a onda, vida:',l.lutadores[1].vida);
 l=pronta('saci','iara',3);ev=roda(l,90,q=>[E({especial1:q==0,dir:q<3}),N()]);assert(ev.some(e=>e.tipo=='sumiu'));console.log('sumico x',l.lutadores[0].x,l.lutadores[1].x,l.lutadores[1].vida);
 l=pronta('saci','iara',3);l.lutadores[0].semGorro=300;ev=roda(l,90,q=>[E({especial1:q==0,dir:q<3}),N()]);assert(!ev.some(e=>e.tipo=='sumiu'),'sem gorro');
 // soco repetido no canto nao prende para sempre
@@ -65,7 +65,7 @@ for(const [q,b,rec] of [['iara','especial1',150],['saci','especial2',150],['boit
 R.FICHAS.saci.couro=couroSaci;
 let s=1;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};
 for(const par of [['iara','saci'],['boitata','saci'],['boitata','iara'],['mula','saci'],['mula','iara'],['mula','boitata'],['elecutror','iara'],['elecutror','saci'],['elecutror','boitata'],['elecutror','mula']])for(const [n1,n2] of [['normal','normal'],['dificil','dificil'],['facil','facil']]){let v={[par[0]]:0,[par[1]]:0},q=0,usos={},tempoEsg=0,salto=0;
- for(let k=0;k<80;k++){const o=k%2?par:[...par].reverse();const l=R.novaLuta(...o);const c=[novaCpu(n1,rnd),novaCpu(n2,rnd)];let t=0;while(l.fase!=='acabou'&&t<60000){const ax=l.lutadores.map(a=>a.x),f=l.fase,rd=l.round;R.passo(l,[c[0](l,0),c[1](l,1)]);t++;for(const e of l.eventos){if(e.tipo=='golpe')usos[l.lutadores[e.i].quem+'.'+e.nome]=(usos[l.lutadores[e.i].quem+'.'+e.nome]||0)+1;if(e.tipo=='tempo')tempoEsg++}l.lutadores.forEach((a,i)=>{assert(Number.isFinite(a.x)&&Math.abs(a.x)<=5.61);if(rd==l.round&&!a.sob&&!a.escondido&&!l.eventos.some(e=>e.tipo=='reapareceu'))salto=Math.max(salto,Math.abs(a.x-ax[i]))})}
+ for(let k=0;k<80;k++){const o=k%2?par:[...par].reverse();const l=R.novaLuta(...o);const c=[novaCpu(n1,rnd),novaCpu(n2,rnd)];let t=0;while(l.fase!=='acabou'&&t<60000){const ax=l.lutadores.map(a=>a.x),rd=l.round;R.passo(l,[c[0](l,0),c[1](l,1)]);t++;for(const e of l.eventos){if(e.tipo=='golpe')usos[l.lutadores[e.i].quem+'.'+e.nome]=(usos[l.lutadores[e.i].quem+'.'+e.nome]||0)+1;if(e.tipo=='tempo')tempoEsg++}l.lutadores.forEach((a,i)=>{assert(Number.isFinite(a.x)&&Math.abs(a.x)<=5.61);if(rd==l.round&&!a.sob&&!a.escondido&&!l.eventos.some(e=>e.tipo=='reapareceu'))salto=Math.max(salto,Math.abs(a.x-ax[i]))})}
   assert(l.fase=='acabou');v[l.lutadores[l.vencedor].quem]++;q+=t/l.round/60}
  console.log(n1,v,'s/round',(q/80).toFixed(1),'tempo esgotado',tempoEsg,'maior salto',salto.toFixed(2),JSON.stringify(usos))}
 // sensação: arranca e para sem salto brusco; arrancada anda mais que o passo comum

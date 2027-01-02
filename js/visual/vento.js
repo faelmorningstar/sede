@@ -99,7 +99,7 @@ export class Vento {
   passo(dt) {
     this.t += dt; for (const e of this.vivos) { e.t += dt; e.g.children.forEach(m => { m.material.uniforms.t.value = this.t; m.material.uniforms.a.value = e.a; }); const k = Math.min(1, e.t / e.dur); if (!e.broca) e.g.children.forEach(m => m.material.uniforms.a.value = e.a * vida(k)); e.passo(e, k); }
     this.vivos = this.vivos.filter(e => e.t < e.dur || (this.cena.remove(e.g), e.g.children.forEach(m => m.material.dispose()), false));
-    for (const [n, r] of Object.entries(this.rastros)) { r.l = r.l.filter(q => this.t - q.t < r.dura); r.m.visible = r.l.length > 2; if (r.m.visible) { // curva suave entre os pontos gravados
+    for (const r of Object.values(this.rastros)) { r.l = r.l.filter(q => this.t - q.t < r.dura); r.m.visible = r.l.length > 2; if (r.m.visible) { // curva suave entre os pontos gravados
         const A = new THREE.CatmullRomCurve3(r.l.map(q => q.a)), B = new THREE.CatmullRomCurve3(r.l.map(q => q.b)), N = Math.min(48, r.l.length * 4); r.m.geometry.dispose(); r.m.geometry = malhaFita(Array.from({ length: N + 1 }, (_, i) => [A.getPoint(i / N).toArray(), B.getPoint(i / N).toArray()])); r.m.material.uniforms.t.value = this.t; } }
   }
 }

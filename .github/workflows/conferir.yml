@@ -1,0 +1,45 @@
+# FISCAL AUTOMÁTICO: a cada pull request, e a cada mudança que entra na main, o GitHub confere o jogo numa máquina limpa.
+name: Conferir
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# só leitura: o fiscal olha o código, mas não pode mudar nada
+permissions:
+  contents: read
+
+# chegou uma mudança nova no mesmo ramo? para a conferência antiga e começa a nova
+concurrency:
+  group: conferir-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regras:
+    name: Regras da luta
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run revisar
+      - run: npm run testar
+
+  navegador:
+    name: Jogo no navegador
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run testar:navegador

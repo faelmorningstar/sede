@@ -1,3 +1,4 @@
+/* global __t:writable -- criado dentro da página do jogo */
 // node testes/toque.mjs : joga com dedos simulados (vários ao mesmo tempo), gira o celular e abre pausa e comandos. Uma luta com o Saci e outra com a Mula.
 import {abre,FOTOS} from '../ferramentas/navegador.mjs';import assert from 'assert';
 const {p,erros,fim}=await abre({viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:1});const cdp=await p.context().newCDPSession(p);

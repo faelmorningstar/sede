@@ -1,3 +1,4 @@
+/* global fundo -- criado dentro da página do jogo */
 // node ferramentas/capa.mjs : recorta cada lutador em pose de luta com fundo transparente (foto no preto e no branco; a diferença é a transparência)
 import {abre,trazChefe,FOTOS} from './navegador.mjs';import {execFileSync} from 'child_process';
 const T=[['iara','soco2',14,.6,2.6],['iara','soco',9,.8,2.6],['iara','especial1',20,.8,2.6],['saci','soco3',12,.8,2.8],['saci','especial2',14,.8,2.8],['saci','soco2',12,.8,2.8],['mula','soco3',17,.8,4.8],['boitata','parado',30,.8,4],['boitata','chute',12,.8,4.4],['boitata','especial1',12,.8,4.2],['elecutror','forte',90,0,4],['elecutror','parado',30,.3,3]].filter(t=>!process.argv[2]||t[0]===process.argv[2]);

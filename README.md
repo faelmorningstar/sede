@@ -1,5 +1,7 @@
 # SEDE: A Fúria do Folclore
 
+[![Conferir](https://github.com/faelmorningstar/sede/actions/workflows/conferir.yml/badge.svg)](https://github.com/faelmorningstar/sede/actions/workflows/conferir.yml)
+
 Jogo de luta 3D com personagens do folclore brasileiro. A EarthCorp secou o mundo para alimentar suas máquinas, e agora Iara, Saci, Boitatá e Mula sem cabeça se unem contra a Elecutror, a IA que ganhou corpo.
 
 **Jogar:** https://faelmorningstar.github.io/sede/
@@ -23,11 +25,14 @@ Depois abra http://localhost:8000. O navegador não deixa um jogo destes abrir c
 ## Testar
 | Comando | O que confere |
 |---|---|
+| `npm run revisar` | Descuidos no código, com o ESLint |
 | `npm run testar` | As regras de cada golpe, os combos e lutas inteiras entre computadores |
 | `npm run testar:navegador` | Uma partida do menu à revanche, nos dois modos, e os controles de toque |
 | `npm run equilibrio` | Quem vence quem, em milhares de lutas simuladas |
 
-O teste no navegador precisa, uma vez só, de `npm install` e `npx playwright install chromium`.
+Antes do primeiro uso, rode `npm install`. O teste no navegador precisa também, uma vez só, de `npx playwright install chromium`.
+
+O GitHub roda a revisão e os testes sozinho a cada mudança enviada.
 
 ## Pastas
 | Pasta | O que tem |

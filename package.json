@@ -6,11 +6,15 @@
   "type": "module",
   "scripts": {
     "jogar": "node ferramentas/servidor.mjs",
-    "testar": "node --test testes/regras.mjs testes/combos.mjs",
+    "testar": "node --test testes/regras.mjs testes/combos.mjs testes/basicos.mjs",
     "testar:navegador": "node --test testes/partida.mjs testes/toque.mjs",
-    "equilibrio": "node ferramentas/equilibrio.mjs"
+    "equilibrio": "node ferramentas/equilibrio.mjs",
+    "revisar": "eslint ."
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "playwright": "1.63.0",
     "three": "0.180.0"
   }
