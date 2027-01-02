@@ -43,6 +43,9 @@ Se mudar o `alcance` da Mordida, do Bote de Lado ou da Caudada do Boitatá, o de
 2. Refaça as fotos dele: `ferramentas/retratos.mjs` (menu), `icones.mjs` (botões do celular) e `capa.mjs` (abertura). As opções estão no começo de cada arquivo, e as fotos saem na pasta `fotos/`.
 3. Na Mula, a chama tem dados extras gravados no modelo. Sem eles, ela anda aos trancos.
 
+## Mudar a história da jornada
+Os textos, a ordem das lutas e as dicas de quem perde ficam em `js/historia.js`. É como o roteiro de uma novela: dá para trocar uma fala sem mexer no resto. Quem vira as páginas e guarda o progresso é o `js/jornada.js`. Textos com mais de 190 letras não cabem bem no celular deitado, e o teste `testes/basicos.mjs` avisa.
+
 ## Mudar um cenário
 As cores, a luz e a sombra ficam na tabela `ARENAS`, em `js/visual/cenarios.js`. Só o cenário escolhido é baixado.
 

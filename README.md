@@ -9,7 +9,9 @@ Jogo de luta 3D com personagens do folclore brasileiro. A EarthCorp secou o mund
 O jogo abre no navegador, sem instalar nada. Na primeira vez ele baixa cerca de 40 MB. Funciona melhor no computador, com teclado. No celular, jogue com a tela deitada.
 
 ## Como jogar
-- As teclas de cada golpe aparecem no pé da tela durante a luta. A lista completa está em **Comandos e créditos**, no menu.
+- **Jornada** conta a história do começo ao fim: quatro lutas, a chefe e o final. O progresso fica guardado no seu navegador.
+- **Lutar** é a luta solta, com o lutador, o rival e o cenário que você escolher.
+- As teclas de cada golpe aparecem no pé da tela durante a luta. A lista completa está em **Comandos**, no menu, junto com os créditos.
 - Dá para lutar contra o computador ou em dois no mesmo teclado.
 - A Elecutror é a chefe final: vença os quatro lutadores contra o computador para liberá-la.
 
@@ -27,7 +29,7 @@ Depois abra http://localhost:8000. O navegador não deixa um jogo destes abrir c
 |---|---|
 | `npm run revisar` | Descuidos no código, com o ESLint |
 | `npm run testar` | As regras de cada golpe, os combos e lutas inteiras entre computadores |
-| `npm run testar:navegador` | Uma partida do menu à revanche, nos dois modos, e os controles de toque |
+| `npm run testar:navegador` | Uma partida do menu à revanche, nos dois modos, a jornada do início ao final e os controles de toque |
 | `npm run equilibrio` | Quem vence quem, em milhares de lutas simuladas |
 
 Antes do primeiro uso, rode `npm install`. O teste no navegador precisa também, uma vez só, de `npx playwright install chromium`.
@@ -39,7 +41,7 @@ O GitHub roda a revisão e os testes sozinho a cada mudança enviada.
 |---|---|
 | `js/luta/` | As regras e o adversário automático, sem nada de tela |
 | `js/visual/` | Personagens, câmera, cenários e efeitos em 3D |
-| `js/` | O que junta tudo: jogo, controles e som |
+| `js/` | O que junta tudo: jogo, jornada, textos da história, controles e som |
 | `modelos/`, `arena/`, `interface/` | Personagens, cenários e peças dos menus |
 | `testes/`, `ferramentas/` | O que confere o jogo e ajuda a ajustá-lo |
 | `docs/` | [Como mexer no jogo](docs/como-mexer.md) |
