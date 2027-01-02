@@ -10,6 +10,7 @@ import { Cenario } from './cenarios.js';
 import { Elecutrica } from './raios.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Vento } from './vento.js';
+import { FICHAS } from '../luta/regras.js';
 const PAPEL = 0xefe0c0, TINTA = 0x1a1512, ABERTURA = 32, TAN = Math.tan(ABERTURA / 2 * Math.PI / 180);
 // Lutadores grandes: sombra maior e câmera mais longe (em metros), conforme o golpe
 const CABECA = { boitata: .55, mula: .8, elecutror: .5 };   // quanto o desenho passa do osso da cabeça (chama, chifre de fogo, auréola)
@@ -111,7 +112,9 @@ export class Palco {
     const meio = (antes, agora) => antes === undefined || Math.abs(agora - antes) > .5 ? agora : antes + (agora - antes) * alfa;
     const vistos = l.lutadores.map(c => Object.assign(Object.create(c), { x: meio(c.ax, c.x), y: meio(c.ay, c.y) })), [a, b] = vistos, congelado = l.pausa > 0;
     vistos.forEach((c, i) => {
-      const m = this.bonecos[i]; m.atualiza(c, dt, congelado, congelado ? 1 : alfa);
+      const m = this.bonecos[i];
+      if (c.quem === 'boitata' && c.golpe) { const r = vistos[1 - i], largo = (FICHAS[r.quem].raio || .375) - .375, d = Math.abs(r.x - c.x), ate = c.golpe.alcance + .28; c.chegaEm = d <= ate + largo ? Math.min(ate + largo, d - largo * .7 + (c.nomeGolpe === 'soco2' ? .6 : .25)) : ate - .1; }   // até onde a cabeça deve ir
+      m.atualiza(c, dt, congelado, congelado ? 1 : alfa);
       const deFrente = c.quem === 'elecutror' && ['forte', 'vitoria'].includes(c.anim), alvo = c.lado * (menu ? .75 : deFrente ? .15 : c.quem === 'elecutror' ? .95 : 1.12); m.rotY = m.rotY === null ? alvo : m.rotY + (alvo - m.rotY) * Math.min(1, dt * (c.quem === 'elecutror' ? 7 : 14));   // ela vira para a câmera quando abre os braços
       m.grupo.rotation.y = m.rotY; m.grupo.position.set(c.x + (congelado && c.estado === 'dano' ? Math.sin(l.pausa * 2.6) * .025 : 0), c.y + (c.quem === 'saci' && c.nomeGolpe === 'chute3' ? .55 * Math.sin(Math.PI * Math.min(1, Math.max(0, (c.q / 60 - .12) / .42))) : 0), i * .02);   // no Chute ao Céu o corpo sobe junto com o pé
       m.grupo.visible = !c.escondido; m.grupo.updateMatrixWorld(true);

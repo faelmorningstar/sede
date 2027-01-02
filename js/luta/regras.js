@@ -5,6 +5,7 @@
 
 export const ARENA = 5.6;            // metade da largura da arena
 export const VIDA = 100, PODER = 100;
+const DEITADO = 28;   // quadro da queda em que o corpo já está deitado
 const GRAVIDADE = 0.0058, IMPULSO = 0.13;
 const DIST_CORPOS = 0.75;            // os corpos não se atravessam
 const GUARDA_COMANDO = 12;           // quadros em que um botão apertado cedo demais ainda vale
@@ -32,7 +33,7 @@ export const FICHAS = {
       // COMBOS (vídeo aprovado pelo Rafael, 2026-12-28). A água sai do chão embaixo do rival e depois chove em cima dele: por isso usam "mira", e não alcance.
       // "chega" = distância que o corpo procura ao emendar: se o golpe anterior afastou o rival, ela dá o passo que falta
       soco2:   { nome: "Olho-d'Água", de: 'soco', anim: 'soco2', total: 36, ini: 11, fim: 17, alcance: 2.2, y: .5, dano: 3, trava: 26, empurra: .02, chega: 1.1, passo: .014, mira: { q: 8, min: .6, max: 2.2, raio: .6, alto: 1.4 }, segue: ['chute', 'especial1', 'especial2', 'forte'], prox: 'soco3', liga: 22 },
-      soco3:   { nome: 'Chuva', de: 'soco', anim: 'soco3', total: 57, ini: 22, fim: 37, vezes: [28, 35], alcance: 2.4, y: 1.2, dano: 2, trava: 20, empurra: .11, derruba: true, mira: { q: 9, min: .6, max: 2.4, raio: .7, alto: 2.2 } },
+      soco3:   { nome: 'Chuva', de: 'soco', segue: ['especial1', 'especial2', 'forte'], anim: 'soco3', total: 57, ini: 22, fim: 37, vezes: [28, 35], alcance: 2.4, y: 1.2, dano: 2, trava: 20, empurra: .04, derruba: true, sobe: .1, flutua: .6, mira: { q: 9, min: .6, max: 2.4, raio: .7, alto: 2.2 } },
       chute:   { ...COMUNS.chute, nome: "Chute d'Água", curto: 'Chute', prox: 'chute2', liga: 20 },
       chute2:  { nome: 'Chute de Costas', de: 'chute', anim: 'chute2', total: 42, ini: 14, fim: 18, alcance: 1.5, y: 1.1, dano: 3, trava: 28, empurra: .05, chega: 1.05, passo: .045, segue: ['especial1', 'especial2', 'forte'], prox: 'chute3', liga: 28 },
       // este canto fere, mas não atordoa: atordoar continua sendo só do poder dela
@@ -55,7 +56,7 @@ export const FICHAS = {
       chute:     { ...COMUNS.chute, nome: 'Rasteira de Vento', curto: 'Rasteira', y: .3, prox: 'chute2', liga: 14 },   // vai rente ao chão: pega quem agacha, e pular escapa
       chute2:    { nome: 'Rasteira Girada', de: 'chute', anim: 'chute2', total: 34, ini: 12, fim: 16, alcance: 1.55, y: .9, dano: 3, trava: 23, empurra: .055, passo: .055, segue: ['especial1', 'especial2', 'forte'], prox: 'chute3', liga: 19 },
       // "sobe" = joga o rival para o alto
-      chute3:    { nome: 'Chute ao Céu', de: 'chute', anim: 'chute3', total: 46, ini: 13, fim: 18, alcance: 1.5, y: 1.5, dano: 5, trava: 26, empurra: .05, derruba: true, sobe: .1, passo: .05 },
+      chute3:    { nome: 'Chute ao Céu', de: 'chute', segue: ['especial1', 'especial2', 'forte'], anim: 'chute3', total: 46, ini: 13, fim: 18, alcance: 1.5, y: 1.5, dano: 5, trava: 26, empurra: .05, derruba: true, sobe: .1, flutua: .6, passo: .05 },
       voadora:   { ...COMUNS.voadora, nome: 'Pé de Vento', anim: 'aereo', total: 36, ini: 9, dano: 8, recarga: 180 },
       especial1: { nome: 'Rodopio', anim: 'especial1', total: 52, ini: 12, fim: 38, alcance: 1.2, y: 1, dano: 14, trava: 24, empurra: .12, derruba: true, volta: true, recarga: 110 },
       sumico:    { nome: 'Sumiço', anim: 'sumico', total: 52, ini: 26, fim: 38, alcance: 1.2, y: 1, dano: 13, trava: 24, empurra: .12, derruba: true, volta: true, some: 12, volta_em: 24, recarga: 170 },
@@ -71,7 +72,7 @@ FICHAS.boitata = {
     // COMBOS (vídeo aprovado pelo Rafael, 2026-12-28)
     soco2:   { nome: 'Caudada', de: 'soco', anim: 'soco2', total: 37, ini: 11, fim: 15, alcance: 2.15, y: 1.1, dano: 3, trava: 25, empurra: .03, chega: 1.6, segue: ['chute', 'especial1', 'especial2', 'forte'], prox: 'soco3', liga: 19 },
     // a cauda sai do chão 2,25 m à frente do meio do corpo: "ajeita" faz o corpo escorregar até a ponta ficar embaixo do rival
-    soco3:   { nome: 'Cauda da Terra', de: 'soco', anim: 'soco3', total: 63, ini: 17, fim: 24, alcance: 2.9, y: .5, dano: 5, trava: 26, empurra: .06, derruba: true, sobe: .1, mira: { q: 2, min: 1.2, max: 3, raio: .6, alto: 1.4 }, ajeita: { ate: 16, dist: 2.25, passo: .05 } },
+    soco3:   { nome: 'Cauda da Terra', de: 'soco', segue: ['especial1', 'especial2', 'forte'], anim: 'soco3', total: 63, ini: 17, fim: 24, alcance: 2.9, y: .5, dano: 5, trava: 26, empurra: .06, derruba: true, sobe: .1, flutua: .6, mira: { q: 2, min: 1.2, max: 3, raio: .6, alto: 1.4 }, ajeita: { ate: 16, dist: 2.25, passo: .05 } },
     chute:   { nome: 'Bote de Lado', curto: 'Bote', anim: 'chute1', total: 40, ini: 11, fim: 15, alcance: 1.75, y: .9, dano: 11, trava: 23, empurra: .06, segue: ['especial1', 'especial2', 'forte'], passo: .02, prox: 'chute2', liga: 18 },
     chute2:  { nome: 'Rabada em Chamas', de: 'chute', anim: 'chute2', total: 57, ini: 19, fim: 24, alcance: 2.2, y: .8, dano: 7, trava: 26, empurra: .13, derruba: true, chega: 1.75, passo: .02 },
     // O golpe do pulo é o mergulho (escolha do Rafael, 2026-12-28): assim ele não divide mais o botão com a Subida.
@@ -95,7 +96,7 @@ FICHAS.mula = {
     soco3:   { nome: 'Duas Patadas', de: 'soco', anim: 'soco3', total: 62, ini: 16, fim: 27, vezes: [24], alcance: 1.8, y: 1.3, dano: 2.5, trava: 24, empurra: .13, derruba: true, sobe: .08, chega: 1.3, passo: .06 },
     // "mira": no quadro q ela escolhe o ponto do chão; o magma estoura ali, mesmo que o rival já tenha saído. "lava" = o jato fica em pé e barra poderes
     chute:   { nome: 'Chão em Brasa', curto: 'Brasa', anim: 'chute1', total: 41, ini: 18, fim: 22, alcance: 3, y: .3, dano: 10, trava: 23, empurra: .04, segue: ['especial1', 'especial2', 'forte'], mira: { q: 7, min: 1.3, max: 2.9, raio: .55, alto: .7, lava: true }, recarga: 90, prox: 'chute2', liga: 22 },
-    chute2:  { nome: 'Pisão de Magma', de: 'chute', anim: 'chute2', total: 48, ini: 15, fim: 19, alcance: 1.95, y: .3, dano: 7, trava: 28, empurra: .07, derruba: true, sobe: .1, chega: 1.5, passo: .035 },
+    chute2:  { nome: 'Pisão de Magma', de: 'chute', segue: ['especial1', 'especial2', 'forte'], anim: 'chute2', total: 48, ini: 15, fim: 19, alcance: 1.95, y: .3, dano: 7, trava: 28, empurra: .04, derruba: true, sobe: .1, flutua: .6, chega: 1.5, passo: .035 },
     // no ar ela atira o fogo na diagonal; ao cair, ele se espalha no chão ("espalha" = metros)
     voadora: { nome: 'Labareda', anim: 'aereo', total: 34, ar: true, solta: 14, projetil: { tipo: 'labareda', v: .12, vy: -.11, y: 1.25, raio: .3, dano: 8, trava: 21, empurra: .07, sai: .6, espalha: .7 }, recarga: 120 },
     especial1: { nome: 'Coice de Pedra', anim: 'especial1', total: 70, soltas: [33, 36], solta: 39, projetil: { tipo: 'pedra', v: .16, ys: [1.15, 1.42, .8], raio: .2, dano: 4.5, trava: 18, empurra: .055, sai: .95 }, recarga: 200 },
@@ -198,7 +199,8 @@ function comeca(l, i, nome) {
 // Um golpe encostou no rival: decide se foi defendido e aplica dano, empurrão e queda.
 function atinge(l, i, g, x, y) {
   const a = l.lutadores[i], d = l.lutadores[1 - i], f = g.forca ?? (g.forte ? 1 : forca(a));   // projétil leva a força da hora em que saiu
-  if (d.invencivel > 0 || d.escondido || d.sob || d.estado === 'queda' || d.estado === 'nocaute') return false;
+  if (d.invencivel > 0 || d.escondido || d.sob || (d.estado === 'queda' && (d.y < .12 || d.quicou || d.vida <= 0)) || d.estado === 'nocaute') return false;
+  const noAr = d.estado === 'queda';   // quem foi jogado para cima ainda leva UM acerto antes de tocar o chão (d.quicou marca que já levou), com 70% do dano
   const dir = Math.sign(d.x - a.x) || a.lado;
   if (d.defendendo) {
     d.vida = Math.max(1, d.vida - g.dano * .15 * f);          // defender desgasta, mas não nocauteia
@@ -206,15 +208,16 @@ function atinge(l, i, g, x, y) {
     a.poder = Math.min(PODER, a.poder + (f < 1 ? 0 : g.dano * .5)); d.poder = Math.min(PODER, d.poder + g.dano * .6);
     l.pausa = 2; evento(l, 'defendeu', { i, x, y }); return true;
   }
-  d.combo = ['dano', 'atordoado'].includes(d.estado) ? d.combo + 1 : 1;
-  const dano = g.dano * f * Math.max(.5, 1 - (d.combo - 1) * .12);   // golpes em sequência perdem força
+  d.combo = ['dano', 'atordoado', 'queda'].includes(d.estado) ? d.combo + 1 : 1;
+  const dano = g.dano * f * Math.max(.5, 1 - (d.combo - 1) * .12) * (noAr ? .7 : 1);   // golpes em sequência perdem força
   d.vida = Math.max(0, d.vida - dano * (FICHAS[d.quem].couro || 1));
   a.poder = g.forte || f < 1 ? a.poder : Math.min(PODER, a.poder + dano * 1.5); d.poder = Math.min(PODER, d.poder + dano * 1.1);
   const cai = g.derruba || d.vida <= 0 || d.y > .05 || (d.combo >= MAX_COMBO && !g.de);   // os elos têm fim próprio: o último derruba
   if (g.forte && d.quem === 'saci') { d.semGorro = 360; evento(l, 'gorro', { i: 1 - i }); }
-  if (cai) { muda(d, 'queda', 'queda', 72); d.vy = Math.max(d.vy, g.sobe || .06); }
+  if (cai) { const q = d.q; muda(d, 'queda', 'queda', 72); if (noAr) d.q = Math.min(q, DEITADO); d.quicou = noAr; d.flutua = (!noAr && g.flutua) || 1; d.vy = Math.max(d.vy, noAr ? .02 : g.sobe || .06); }
   else muda(d, 'dano', 'dano', Math.round(g.trava * Math.max(.6, f)));
-  d.vx = dir * g.empurra; d.lado = -dir;
+  d.vx = dir * g.empurra * (noAr ? .5 : 1);   // no ar não há atrito: metade do empurrão já leva longe
+  d.lado = -dir;
   if (f < 1 && !g.projetil && a.y <= 0) a.vx = -dir * .07;   // golpe repetido também joga quem bate para trás: acaba a sequência
   // rival encostado na parede: quem bate é que recua, senão o golpe repetiria para sempre
   if (Math.abs(d.x) > ARENA - .1 && !g.projetil && a.y <= 0 && (a.golpe === g || g.vezes)) a.vx = -dir * g.empurra;
@@ -235,7 +238,8 @@ function barraDescarga(l, i, g) {
 function some(l, p, x) { p.fim = true; if (p.tipo === 'lava') { const d = l.lutadores[p.dono]; if (d.golpe?.mira?.lava) d.acertou = d.apagou = true; } evento(l, 'estourou', { x, y: p.passa ? .8 : p.mergulha ? 1.2 : p.y, tipo2: p.tipo, anulado: true }); }
 function passoLutador(l, i, e) {
   const a = l.lutadores[i], r = l.lutadores[1 - i], f = FICHAS[a.quem];
-  a.q++; if (a.invencivel) a.invencivel--; if (a.semGorro) { a.semGorro--; if (!a.semGorro) evento(l, 'gorroVoltou', { i }); }
+  if (!(a.estado === 'queda' && a.y > .05 && a.q >= DEITADO)) a.q++;   // no ar o corpo fica deitado: só começa a levantar depois de tocar o chão
+  if (a.invencivel) a.invencivel--; if (a.semGorro) { a.semGorro--; if (!a.semGorro) evento(l, 'gorroVoltou', { i }); }
   for (const k in a.recarga) if (a.recarga[k] > 0) a.recarga[k]--;
   if (a.repeteQ > 0 && --a.repeteQ === 0) { a.repete = 0; a.ultimo = ''; }
   a.noAr = l.projeteis.some(p => p.dono === i && !p.passa && p.tipo !== 'lava');
@@ -374,7 +378,7 @@ function mover(l) {
   for (const a of l.lutadores) {
     a.x += a.vx;
     if (a.y > 0 || a.vy > 0) {
-      a.y += a.vy; a.vy -= GRAVIDADE;
+      a.y += a.vy; a.vy -= GRAVIDADE * (a.estado === 'queda' ? a.flutua || 1 : 1);
       if (a.y <= 0) { a.y = 0; a.vy = 0; if (a.estado === 'pulo' || (a.golpe && a.golpe.ar)) { muda(a, 'livre', 'parado'); a.vx *= .6; } evento(l, 'chao', { i: l.lutadores.indexOf(a) }); }
     }
     if (a.y <= 0 && !['livre'].includes(a.estado)) a.vx *= .86;   // atrito

@@ -27,6 +27,8 @@ try { globalThis.createImageBitmap = undefined; } catch { /* segue com o padrão
 // como um chicote: é esse pequeno atraso que tira a cara de boneco duro.
 const RITMO = [[/redemoinho|cabelo|fio|gorro|CTRL|ALVO|Root/, 0], [/coxa|canela|^pe|dedos|thigh|calf|foot|ball/, 60], [/quadris|pelvis/, 48], [/coluna|spine|peito/, 38], [/clavic|^braco|upperarm/, 32], [/antebraco|lowerarm/, 26], [/pescoco|cabeca|neck|head/, 22], [/./, 20]];
 
+// Boitatá: até onde a ponta do golpe vai com o corpo na guarda e com o golpe inteiro, em metros
+const BOTE = { soco: [1.42, 2.8], chute1: [1.53, 2.95], soco2: [1.35, 3.22, true] };
 export async function carregaBoneco(quem, aoBaixar) {
   const gltf = await new GLTFLoader().loadAsync(FICHA[quem].arquivo, e => aoBaixar(e.loaded));
   return new Boneco(quem, gltf);
@@ -165,12 +167,29 @@ class Boneco {
     else if (n === 'pular' && a.quem === 'elecutror') t = Math.min(1, (.17 + q / 45 * .58) / .9);   // idem: ela sai do chão aos 0,17 s
     else if (a.estado === 'atordoado') t = .25 + .12 * Math.sin(this.relogio * 7);
     else t = Math.min(1, this.relogio / (clipe && n !== 'agachar' && n !== 'defender' ? Math.min(clipe.duration, n === 'pular' ? .75 : 9) : SEGURA[n] || .3));
-    if (clipe) this.amostraClipe(clipe, t * clipe.duration); else if (this.provisorio[n]) this.amostraProvisorio(this.provisorio[n], t);
+    if (clipe) { this.amostraClipe(clipe, t * clipe.duration); if (this.quem === 'boitata' && BOTE[n] && a.golpe) this.encurta(a, q, BOTE[n]); } else if (this.provisorio[n]) this.amostraProvisorio(this.provisorio[n], t);
     this.fracao = t; this.acende(dt);
     if (this.mistura < 1 && this.saida) { const k = this.mistura; this.entre(this.saida, this.tiraEm(this.rascunho), 1 - (1 - k) * (1 - k)); }   // transição suave entre movimentos
     this.persegue(parado ? dt * .35 : dt, (a.estado === 'dano' || (a.golpe && t < .4) ? 1.7 : 1) * (this.balancoPronto ? 1.4 : 1));
     if (this.quem === 'mula') this.folheia(parado ? 0 : dt, a);
     if (this.quem === 'saci' && !clipe) for (const [i, v] of [[1, 9], [2, 7], [3, 5]]) this.nome['redemoinho_' + i]?.rotateY(-this.giro * v);
+  }
+  // A cabeça (ou a cauda) do Boitatá para onde o golpe acerta, em vez de atravessar o rival.
+  // É como esticar o braço só até tocar: a pose fica no meio do caminho entre a guarda e o golpe inteiro.
+  // a.chegaEm = metros até onde a ponta deve ir (palco.js calcula pela distância do rival)
+  encurta(a, q, [perto, longe, cauda]) {
+    if (q < a.golpe.ini || this.corte === undefined) this.corte = Math.max(0, Math.min(1, (a.chegaEm - perto) / (longe - perto)));
+    const r = Math.max(0, Math.min(1, (q - a.golpe.ini + 5) / 4)), k = 1 - (1 - this.corte) * r;   // a preparação fica inteira; só a esticada encurta
+    if (k > .995) return;
+    if (cauda) {   // a cauda não pode voltar para a guarda (ela enrola): só encurta em linha reta, da borda do corpo até a ponta
+      this.grupo.updateMatrixWorld(true); const raiz = this.nome.coluna_00.parent, giro = raiz.getWorldQuaternion(new THREE.Quaternion()).invert(), p = new THREE.Vector3(), f = 1 - (a.chegaEm - 1) / (longe - 1);
+      for (let i = 0; i < 20; i++) { const o = this.nome['coluna_' + String(i).padStart(2, '0')], frente = (o.getWorldPosition(p).x - this.grupo.position.x) * a.lado - 1; if (frente > 0) o.position.add(p.set(-frente * Math.max(0, f) * r * a.lado, 0, 0).applyQuaternion(giro)); }
+      return;
+    }
+    const golpe = this.tiraEm(this.rascunho); this.amostraClipe(this.clipes.parado, 0); const guarda = this.tiraEm(this.rascunho2 ??= this.tira()); this.entre(guarda, golpe, k);
+    // o pescoço também desce, para a boca chegar na altura do rival: tudo na cabeça, nada na base
+    this.grupo.updateMatrixWorld(true); const raiz = this.nome.cabeca.parent, N = 12, v = new THREE.Vector3(0, -.58 * (1 - k), 0).applyQuaternion(raiz.getWorldQuaternion(new THREE.Quaternion()).invert());
+    this.nome.cabeca.position.add(v); for (let i = 0; i < N; i++) { const p = 1 - i / N; this.nome['coluna_' + (55 - i)].position.addScaledVector(v, p * p * (3 - 2 * p)); }
   }
   // A chama da Mula tem 8 desenhos. Antes eles trocavam de uma vez, como um livrinho de folhear, e dava tranco.
   // Agora cada desenho vai se transformando no seguinte (fogovivo.js); aqui só se diz em que ponto da volta ela está.
