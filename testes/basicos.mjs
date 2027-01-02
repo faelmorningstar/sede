@@ -3,7 +3,8 @@
 // Rodar só este arquivo: node --test testes/basicos.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { novaLuta, passo, semEntrada } from '../js/luta/regras.js';
+import { FICHAS, novaLuta, passo, semEntrada } from '../js/luta/regras.js';
+import { ABERTURA, CAPITULOS, FINAL } from '../js/historia.js';
 
 // AJUDANTES (já prontos)
 
@@ -66,4 +67,12 @@ test('o Chicote de Cabelo só sai de novo depois de recarregar', () => {
   };
   assert.equal(quantosSaem(80), 1);    // cedo demais: a recarga é de 2,5 segundos (150 quadros)
   assert.equal(quantosSaem(200), 2);   // já recarregou
+});
+
+test('a jornada tem quatro lutas e a chefe, e os textos cabem no celular', () => {
+  assert.equal(CAPITULOS.length, 5);
+  assert.deepEqual(CAPITULOS.map(c => c.rival).sort(), Object.keys(FICHAS).sort());   // cada lutador é rival uma vez, e a chefe abre no menu depois dos quatro
+  assert.equal(CAPITULOS.at(-1).rival, 'elecutror');
+  for (const c of CAPITULOS) assert(c.escolhe || (FICHAS[c.quem] && c.quem !== c.rival), c.nome);
+  for (const g of [...ABERTURA, ...CAPITULOS.flatMap(c => [...c.antes, ...c.depois]), ...FINAL]) assert(g.texto.length <= 190, `texto longo demais: ${g.texto}`);
 });

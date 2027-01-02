@@ -5,6 +5,7 @@ import { Palco } from './visual/palco.js';
 import { carregaBoneco } from './visual/bonecos.js';
 import { le, ligaToque, LETRAS, guia, ativo, solta } from './entrada.js';
 import { ligaSom, toca, trocaMudo } from './som.js';
+import { criaJornada } from './jornada.js';
 const $ = id => document.getElementById(id), corpo = document.body;
 const op = { quem: 'mula', rival: 'saci', modo: 'sozinho', nivel: 'facil', arena: 'cordel' };
 try { const s = JSON.parse(localStorage.getItem('luta-opcoes') || '{}'); for (const k in op) if (document.querySelector(`[data-op="${k}"][data-v="${s[k]}"]`)) op[k] = s[k]; } catch { /* sem memória, usa o padrão */ }
@@ -43,8 +44,11 @@ async function trocaCenario() {
   if (qual === op.arena) trava('arena', false);
 }
 // A chefe pesa 10 MB, então só é baixada quando alguém a escolhe. Enquanto isso, o rival anterior fica na tela.
-let baixandoChefe; function trazChefe() {
-  return baixandoChefe ??= (async () => { const b = await carregaBoneco('elecutror', n => { if (op.rival === 'elecutror') texto($('chefeAviso'), `Baixando: ${Math.min(100, Math.round(n / 10.3e4))}%`); }); palco.ligaElecutror(b); bonecos.elecutror = b; })().catch(e => { baixandoChefe = null; throw e; });
+// quem pediu (menu ou jornada) recebe a porcentagem em "contaChefe".
+let baixandoChefe, contaChefe; const contaNoMenu = p => { if (op.rival === 'elecutror') texto($('chefeAviso'), `Baixando: ${p}%`); };
+function trazChefe(conta = contaNoMenu) {
+  contaChefe = conta;
+  return baixandoChefe ??= (async () => { const b = await carregaBoneco('elecutror', n => contaChefe(Math.min(100, Math.round(n / 10.3e4)))); palco.ligaElecutror(b); bonecos.elecutror = b; })().catch(e => { baixandoChefe = null; throw e; });
 }
 async function escolheRival() {
   if (op.rival !== 'elecutror' || bonecos.elecutror) { trava('chefe', false); menu(); return; }
@@ -94,7 +98,23 @@ function atualizaGuia(a, i) {
   for (const r of guias[i]) { const cheio = r.n === 'forte' ? a.poder / PODER : r.total ? 1 - (a.recarga[r.n] || 0) / r.total : 1, falta = cheio < 1 || (r.n === 'sumico' && a.semGorro > 0); r.f.style.transform = `scaleX(${cheio})`; r.b.dataset.falta = cheio >= 1 ? '' : r.n === 'forte' ? Math.floor(cheio * 100) + '%' : Math.ceil(a.recarga[r.n] / 60) + ' s'; r.s.classList.toggle('espera', falta); r.s.classList.toggle('pronto', r.n === 'forte' && !falta); }
 }
 function piscaGuia(i, n) { const r = guias[i].find(r => r.n === n); if (!r) return; r.s.classList.remove('usou'); void r.s.offsetWidth; r.s.classList.add('usou'); }
-function menu() { if (!bonecos[op.rival]) { op.rival = HEROIS.find(q => q !== op.quem); desenhaOpcoes(); } luta = novaLuta(op.quem, op.rival); const afasta = [op.quem, op.rival].includes('boitata') ? 1.35 : [op.quem, op.rival].includes('mula') ? 1.25 : 1.05; luta.lutadores[0].x = -afasta; luta.lutadores[1].x = afasta; palco.poeBonecos([bonecos[op.quem], bonecos[op.rival]]); pausado = false; corpo.classList.remove('pausa'); mostra('menu'); }
+// põe os dois lutadores parados, lado a lado, atrás do menu ou do texto da jornada
+function posa() {
+  luta = novaLuta(op.quem, op.rival); const afasta = [op.quem, op.rival].includes('boitata') ? 1.35 : [op.quem, op.rival].includes('mula') ? 1.25 : 1.05; luta.lutadores[0].x = -afasta; luta.lutadores[1].x = afasta;
+  palco.poeBonecos([bonecos[op.quem], bonecos[op.rival]]); pausado = false; corpo.classList.remove('pausa');
+}
+function menu() {
+  if (jornada.ativa) { jornada.sai(); Object.assign(op, soltas); desenhaOpcoes(); trocaCenario(); }   // devolve as escolhas que a pessoa tinha no menu
+  if (!bonecos[op.rival]) { op.rival = HEROIS.find(q => q !== op.quem); desenhaOpcoes(); } posa(); mostra('menu');
+}
+// JORNADA: o que ela pode pedir ao jogo. As escolhas do menu ficam guardadas em "soltas" e voltam quando a jornada termina.
+let soltas = null; const jornada = criaJornada({
+  op, mostra, trazChefe, menu: () => menu(),
+  entra() { soltas = { ...op }; op.modo = 'sozinho'; },
+  async cena(quem, rival, arena, pose) { Object.assign(op, { quem, rival, arena }); desenhaOpcoes(); posa(); if (pose) luta.lutadores.forEach(a => { a.anim = pose; }); await palco.cenario(arena); },
+  luta(quem, rival) { Object.assign(op, { quem, rival }); desenhaOpcoes(); comeca(); },
+  comoLutar: () => soToque() ? 'O direcional anda, pula e agacha. Para defender, segure para o lado contrário ao rival. O desenho de cada botão mostra o golpe que vai sair.' : 'Ande com A e D, pule com W e agache com S. Para defender, segure para o lado contrário ao rival. As teclas dos golpes ficam no pé da tela.',
+});
 function pausa(v) { if (tela !== 'luta') return; pausado = v; corpo.classList.toggle('pausa', v); if (v) texto($('fps'), palco.resumo()); ativo.sim = !v; solta(); if (v) $('continuar').focus(); }
 
 const recargas = [[], []], fantasma = [100, 100], barras = [0, 1].map(i => { const p = $('l' + i); return { vida: p.querySelector('.vida i'), num: p.querySelector('.num'), dano: p.querySelector('.vida em'), poder: p.querySelector('.poder i'), caixa: p.querySelector('.poder'), pontos: p.querySelectorAll('.pontos span'), estado: p.querySelector('.estado') }; });
@@ -137,7 +157,7 @@ let botoes; function montaBotoesToque() {
 // CELULAR EM PÉ: o jogo pede para virar já na tela inicial, e a luta espera. Se em 4 segundos a tela não girou,
 // aparece a explicação da trava de rotação, com a saída para quem não consegue girar.
 let emPe = false, travaT; function confereGiro() {
-  folgas(); const v = soToque() && ['menu', 'luta', 'fim'].includes(tela) && innerHeight > innerWidth && !emPe, antes = corpo.classList.contains('virar'); if (v === antes) return;
+  folgas(); const v = soToque() && ['menu', 'historia', 'luta', 'fim'].includes(tela) && innerHeight > innerWidth && !emPe, antes = corpo.classList.contains('virar'); if (v === antes) return;
   corpo.classList.toggle('virar', v); ativo.sim = tela === 'luta' && !pausado && !v; solta(); clearTimeout(travaT); $('trava').className = ''; if (v) travaT = setTimeout(() => { $('trava').className = 'on'; }, 4000);
   if (!v && tela === 'luta' && luta.fase === 'luta' && !emPe) pausa(true);   // virou no meio da luta: volta pela pausa, sem susto
 }
@@ -161,7 +181,8 @@ function anuncia(e) {
   else if (e.tipo === 'acabou') { texto($('vencedor'), nome(e.vencedor) + ' venceu'); $('fim').className = 'painel moldura ' + luta.lutadores[e.vencedor].quem; $('fimAviso').textContent = '';
     if (cpu && e.vencedor === 0) { const antes = chefeLivre(), r = luta.lutadores[1].quem; if (HEROIS.includes(r) && !vencidos.includes(r)) { vencidos.push(r); try { localStorage.setItem('luta-vencidos', JSON.stringify(vencidos)); } catch { /* tudo bem */ } }
       if (r === 'elecutror') texto($('fimAviso'), 'A chefe da EarthCorp caiu.'); else if (!chefeLivre()) texto($('fimAviso'), `${vencidos.length} de 4 vencidos. Vença todos para chegar à chefe.`); else if (!antes) texto($('fimAviso'), 'Os quatro foram vencidos. A Elecutror despertou.'); }
-    $('irChefe').hidden = !(cpu && e.vencedor === 0 && chefeLivre() && luta.lutadores[1].quem !== 'elecutror'); desenhaOpcoes(); mostra('fim'); ($('irChefe').hidden ? $('revanche') : $('irChefe')).focus(); }
+    if (jornada.ativa) texto($('fimAviso'), jornada.acabou(e.vencedor === 0));
+    $('irChefe').hidden = !(!jornada.ativa && cpu && e.vencedor === 0 && chefeLivre() && luta.lutadores[1].quem !== 'elecutror'); desenhaOpcoes(); mostra('fim'); ['irChefe', 'seguirJornada', 'revanche'].map($).find(b => !b.hidden).focus(); }
 }
 function umPasso(ent) {
   for (const o of [...luta.lutadores, ...luta.projeteis]) { o.ax = o.x; o.ay = o.y; }   // onde cada um estava, para desenhar o meio do caminho
@@ -170,7 +191,7 @@ function umPasso(ent) {
 // quantos pixels de baixo estão cobertos (menu ou botões de toque): a câmera sobe os lutadores para não ficarem escondidos
 let medida = 0, medidaEm = -1, lados = 0, topo = 0; function rodape() {
   const agora = performance.now(); if (agora - medidaEm > 250 || tela !== rodape.tela) { rodape.tela = tela; medidaEm = agora; const c = $('direcional').offsetHeight; const empe = tela === 'menu' && innerWidth <= 760 && innerHeight > innerWidth; lados = tela === 'menu' && !empe ? ($('ladoQuem').offsetWidth + $('ladoRival').offsetWidth + 60) / innerWidth : 0; topo = tela === 'fim' || tela === 'menu' ? (tela === 'menu' ? $('topo') : document.querySelector('#l0 .base')).getBoundingClientRect().bottom / innerHeight : 0;
-    medida = tela === 'menu' ? innerHeight - (empe ? $('ladoQuem').getBoundingClientRect().top : $('mesa').getBoundingClientRect().top - Math.min(34, innerWidth * .025)) : tela === 'fim' ? $('fim').offsetHeight * .9 : c && tela === 'luta' ? (innerHeight > innerWidth ? $('botoes').offsetHeight + 20 : -innerHeight * .07) : $('guias').offsetHeight * .8; }
+    medida = tela === 'menu' ? innerHeight - (empe ? $('ladoQuem').getBoundingClientRect().top : $('mesa').getBoundingClientRect().top - Math.min(34, innerWidth * .025)) : tela === 'fim' ? $('fim').offsetHeight * .9 : tela === 'historia' ? $('historia').offsetHeight * .9 : c && tela === 'luta' ? (innerHeight > innerWidth ? $('botoes').offsetHeight + 20 : -innerHeight * .07) : $('guias').offsetHeight * .8; }
   return Math.min(.78, medida / innerHeight);
 }
 // celular deitado: quanto da largura sobra entre os controles, e para que lado a cena precisa andar (muda com o tamanho dos botões e com o lado)
@@ -179,7 +200,7 @@ let pertoEm = -1, pertoV = null; function perto() {
   const d = $('direcional').offsetWidth, b = $('botoes').offsetWidth; const hud = Math.max(...['#l0 .base', '#l0 .vida'].map(q => document.querySelector(q).getBoundingClientRect().bottom)) / innerHeight; return pertoV = { hud, livre: Math.max(.5, 1 - (d + b) / innerWidth + .07), lado: (b - d) / innerWidth * (cfg.lado === 'esquerda' ? -1 : 1) };
 }
 // o que a câmera precisa saber da tela neste instante
-const camera = () => ({ alfa: tela === 'luta' ? Math.min(1, acumulado * 60) : 1, menu: tela === 'menu', rodape: rodape(), lados, topo, perto: perto() });
+const camera = () => ({ alfa: tela === 'luta' ? Math.min(1, acumulado * 60) : 1, menu: tela === 'menu' || tela === 'historia', rodape: rodape(), lados, topo, perto: perto() });
 function quadro(agora) {
   if (!window.__parado) requestAnimationFrame(quadro); const dt = Math.min(.1, (agora - antes) / 1000 || 0); antes = agora; if (tela === 'carregando') return;
   if (tela === 'luta' && !pausado && !corpo.classList.contains('virar')) {
