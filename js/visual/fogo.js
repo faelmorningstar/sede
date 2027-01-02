@@ -66,7 +66,7 @@ export class Fogo {
   }
   poe(obj, dur, passo) { this.cena.add(obj); const e = { obj, dur, t: 0, passo }; this.vivos.push(e); return e; }
   bola(p, lado, r = .22, vel = 6.5, alcance = 9, bate = null) {
-    const m = new THREE.Mesh(this.geoBola, matBola()); m.renderOrder = 5; m.position.copy(p); m.scale.setScalar(r); m.rotation.y = lado > 0 ? 0 : Math.PI; const y0 = p.y, z0 = p.z;
+    const m = new THREE.Mesh(this.geoBola, matBola()); m.renderOrder = 5; m.position.copy(p); m.scale.setScalar(r); m.rotation.y = lado > 0 ? 0 : Math.PI; const y0 = p.y;
     return this.poe(m, alcance / vel, (e, k, dt) => { m.position.x += lado * vel * dt; m.position.z += (0 - m.position.z) * dt * 4; m.position.y += (Math.min(y0, 1.25) - m.position.y) * dt * 2.2; m.scale.setScalar(r * Math.min(1, .5 + e.t * 8)); if (this.sorte() < .9) this.brasa(m.position, [-lado * this.sorte() * 1.5, (this.sorte() - .3), (this.sorte() - .5)], .03, .4);
       if (bate !== null && (m.position.x - bate) * lado > 0) { e.t = 99; this.explode(m.position, 1); } });
   }

@@ -1,5 +1,7 @@
 # SEDE: A Fúria do Folclore
 
+[![Conferir](https://github.com/faelmorningstar/sede/actions/workflows/conferir.yml/badge.svg)](https://github.com/faelmorningstar/sede/actions/workflows/conferir.yml)
+
 Jogo de luta 3D com personagens do folclore brasileiro. A EarthCorp secou o mundo para alimentar suas máquinas, e agora Iara, Saci, Boitatá e Mula sem cabeça se unem contra a Elecutror, a IA que ganhou corpo.
 
 **Jogar:** https://faelmorningstar.github.io/sede/
@@ -23,11 +25,14 @@ Depois abra http://localhost:8000. O navegador não deixa um jogo destes abrir c
 ## Testar
 | Comando | O que confere |
 |---|---|
+| `npm run revisar` | Descuidos no código, com o ESLint |
 | `npm run testar` | As regras de cada golpe, os combos e lutas inteiras entre computadores |
 | `npm run testar:navegador` | Uma partida do menu à revanche, nos dois modos, e os controles de toque |
 | `npm run equilibrio` | Quem vence quem, em milhares de lutas simuladas |
 
-O teste no navegador precisa, uma vez só, de `npm install` e `npx playwright install chromium`.
+Antes do primeiro uso, rode `npm install`. O teste no navegador precisa também, uma vez só, de `npx playwright install chromium`.
+
+O GitHub roda a revisão e os testes sozinho a cada mudança enviada.
 
 ## Pastas
 | Pasta | O que tem |
@@ -50,7 +55,7 @@ A história e a estética dos personagens são ideias minhas, misturando lendas 
 - **Boitatá:** os golpes lembram o Orochimaru, dos jogos de Naruto Shippuden do PlayStation 2.
 - **Elecutror:** criação minha, inspirada nos androides de Blade Runner, com vitrais e braços extras. O ar religioso vem da história: a IA evolui e se coloca como uma entidade superior.
 
-A IA (Claude) programou o jogo até aqui, a partir das minhas ideias e com a minha aprovação. Nas próximas etapas, eu também escrevo partes importantes do código.
+A IA (Claude) programou o jogo até aqui, a partir das minhas ideias e com a minha aprovação.
 
 ## Créditos
 - **Corpo base da Iara:** ["Woman", de joudni (Sketchfab)](https://sketchfab.com/3d-models/woman-bc07f14a40a84236b0a9d4b3bcdb751a), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modificado: músculos, malha, short, cores, pintura própria de ondas, cabelo, conchas, pérolas, esqueleto e animações.
