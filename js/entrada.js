@@ -1,5 +1,5 @@
 // CONTROLES: transforma teclas e toques nos "botões" que as regras entendem.
-import { semEntrada } from './regras.js';
+import { semEntrada } from './luta/regras.js';
 const T1 = { KeyA: 'esq', KeyD: 'dir', KeyW: 'cima', KeyS: 'baixo' }, SETAS = { ArrowLeft: 'esq', ArrowRight: 'dir', ArrowUp: 'cima', ArrowDown: 'baixo' };
 // Sozinho: qualquer mão serve. Em dois: cada um fica com metade do teclado, para não brigar por espaço.
 export const MAPAS = {

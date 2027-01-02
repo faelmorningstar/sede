@@ -1,8 +1,8 @@
 // JOGO: junta tudo. A cada quadro: lê os botões -> as regras decidem -> o palco desenha.
-import { novaLuta, passo, FICHAS, PODER, podeUsar } from './regras.js';
-import { novaCpu } from './cpu.js';
-import { Palco } from './palco.js';
-import { carregaBoneco } from './bonecos.js';
+import { novaLuta, passo, FICHAS, PODER, podeUsar } from './luta/regras.js';
+import { novaCpu } from './luta/cpu.js';
+import { Palco } from './visual/palco.js';
+import { carregaBoneco } from './visual/bonecos.js';
 import { le, ligaToque, LETRAS, guia, ativo, solta } from './entrada.js';
 import { ligaSom, toca, trocaMudo } from './som.js';
 const $ = id => document.getElementById(id), corpo = document.body;

@@ -1,0 +1,7 @@
+# peças baixadas pelo npm: cada um baixa as suas com "npm install"
+node_modules/
+# fotos geradas pelas ferramentas
+fotos/
+# senhas e chaves nunca entram no repositório
+.env
+.env.*
