@@ -28,7 +28,7 @@ function anda(luta, quadros, jogador, rival = () => ({})) {
   return aconteceu;
 }
 
-// EXEMPLO RESOLVIDO
+// OS TESTES
 
 test("a Lâmina d'Água tira vida de quem está perto", () => {
   // 1. prepara: Iara e Saci a 1 metro
@@ -39,15 +39,31 @@ test("a Lâmina d'Água tira vida de quem está perto", () => {
   assert(luta.lutadores[1].vida < 100);
 });
 
-// OS TRÊS DO RAFAEL. Para escrever um: apague ".todo" e acrescente a função, como no exemplo acima.
+test('quem defende perde menos vida', () => {
+  // duas lutas iguais; só na segunda o rival defende, andando para trás (ele está à direita, então é "dir")
+  const semDefesa = preparaLuta('iara', 'saci', 1);
+  const comDefesa = preparaLuta('iara', 'saci', 1);
+  const ataque = quadro => ({ soco: quadro === 0 });
+  anda(semDefesa, 30, ataque);
+  const aconteceu = anda(comDefesa, 30, ataque, () => ({ dir: true }));
+  // o golpe precisa ter chegado nele: fugir andando não conta como defesa
+  assert(aconteceu.some(evento => evento.tipo === 'defendeu'));
+  assert(comDefesa.lutadores[1].vida > semDefesa.lutadores[1].vida);
+});
 
-// Dica: o rival defende andando para trás. Ele está à direita, então "para trás" é o botão dir.
-// Compare a vida de quem defendeu com a de quem não defendeu, em duas lutas.
-test.todo('quem defende perde menos vida');
+test("quem agacha escapa da Lâmina d'Água", () => {
+  const luta = preparaLuta('iara', 'saci', 1);
+  anda(luta, 30, quadro => ({ soco: quadro === 0 }), () => ({ baixo: true }));
+  assert.equal(luta.lutadores[1].vida, 100);
+});
 
-// Dica: o rival segura o botão baixo durante a luta inteira.
-test.todo("quem agacha escapa da Lâmina d'Água");
-
-// Dica: o Chicote de Cabelo é o especial1 da Iara e demora 2,5 segundos para voltar. Afaste os dois (uns 9 metros),
-// aperte no quadro 0 e de novo no quadro 80. Depois conte, na lista que "anda" devolve, os eventos do tipo 'soltou'.
-test.todo('o Chicote de Cabelo não sai de novo antes de recarregar');
+test('o Chicote de Cabelo só sai de novo depois de recarregar', () => {
+  // conta quantos chicotes saem ao apertar no começo e outra vez no quadro "segundo"
+  const quantosSaem = segundo => {
+    const luta = preparaLuta('iara', 'saci', 9);
+    const aconteceu = anda(luta, 260, quadro => ({ especial1: quadro === 0 || quadro === segundo }));
+    return aconteceu.filter(evento => evento.tipo === 'soltou').length;
+  };
+  assert.equal(quantosSaem(80), 1);    // cedo demais: a recarga é de 2,5 segundos (150 quadros)
+  assert.equal(quantosSaem(200), 2);   // já recarregou
+});
