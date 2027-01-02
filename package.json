@@ -1,12 +1,12 @@
 {
   "name": "sede",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "private": true,
   "description": "SEDE: A Fúria do Folclore, um jogo de luta 3D com personagens do folclore brasileiro",
   "type": "module",
   "scripts": {
     "jogar": "node ferramentas/servidor.mjs",
-    "testar": "node --test testes/regras.mjs testes/combos.mjs testes/basicos.mjs",
+    "testar": "node --test testes/regras.mjs testes/combos.mjs testes/queda.mjs testes/basicos.mjs",
     "testar:navegador": "node --test testes/partida.mjs testes/toque.mjs",
     "equilibrio": "node ferramentas/equilibrio.mjs",
     "revisar": "eslint ."

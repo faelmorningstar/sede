@@ -21,6 +21,7 @@ Cada lutador tem uma ficha em `FICHAS`, no começo de `js/luta/regras.js`. O tem
 | `alcance`, `y` | distância à frente e altura |
 | `dano` | vida que tira |
 | `trava`, `empurra` | tempo em que o rival não reage e força do empurrão |
+| `sobe`, `flutua` | força que joga o rival para cima e quanto da gravidade vale na queda (0,6 = cai devagar). No ar, ele ainda leva mais um acerto por queda, com 70% do dano |
 | `recarga` | espera para usar de novo |
 | `segue` | golpes que podem emendar neste |
 | `prox`, `liga` | próximo golpe do combo e quadro em que ele pode entrar |
@@ -34,6 +35,8 @@ npm run equilibrio -- 200 normal
 ```
 
 A meta é cada par de heróis ficar entre 40% e 60% de vitórias no fácil e no normal. A Elecutror é a chefe e ganha mais de propósito.
+
+Se mudar o `alcance` da Mordida, do Bote de Lado ou da Caudada do Boitatá, o desenho acompanha sozinho: a cabeça para onde o golpe acerta (`encurta`, em `js/visual/bonecos.js`).
 
 ## Trocar o modelo de um lutador
 1. Substitua o `.glb` em `modelos/`, com o mesmo nome e as mesmas animações.
