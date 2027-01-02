@@ -55,7 +55,7 @@ A história e a estética dos personagens são ideias minhas, misturando lendas 
 - **Boitatá:** os golpes lembram o Orochimaru, dos jogos de Naruto Shippuden do PlayStation 2.
 - **Elecutror:** criação minha, inspirada nos androides de Blade Runner, com vitrais e braços extras. O ar religioso vem da história: a IA evolui e se coloca como uma entidade superior.
 
-A IA (Claude) programou o jogo até aqui, a partir das minhas ideias e com a minha aprovação. Nas próximas etapas, eu também escrevo partes importantes do código.
+A IA (Claude) programou o jogo até aqui, a partir das minhas ideias e com a minha aprovação.
 
 ## Créditos
 - **Corpo base da Iara:** ["Woman", de joudni (Sketchfab)](https://sketchfab.com/3d-models/woman-bc07f14a40a84236b0a9d4b3bcdb751a), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modificado: músculos, malha, short, cores, pintura própria de ondas, cabelo, conchas, pérolas, esqueleto e animações.
