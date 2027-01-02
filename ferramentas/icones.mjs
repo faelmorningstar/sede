@@ -1,3 +1,4 @@
+/* global anda -- criado dentro da página do jogo */
 // Desenho de cada golpe para os botões do celular: foto do nosso modelo 3D no meio do golpe, em fundo escuro.
 // node ferramentas/icones.mjs quem saida golpe:quadros[:dx:dy:dist] ...   (golpe = soco chute voadora especial1 especial2 especial3 sumico forte)
 import {abre,FOTOS} from './navegador.mjs';import {execFileSync} from 'child_process';const [,,quem,saida,...gs]=process.argv;

@@ -93,7 +93,7 @@ export class Magma extends Fogo {
   sombra(x, z, dur, r) { const m = new THREE.Mesh(this.geoSombra, new THREE.MeshBasicMaterial({ color: 0x1a1512, transparent: true, opacity: .1, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, .016, z); m.renderOrder = -6; return this.poe(m, dur, (e, k) => { m.scale.set(r * (.35 + .65 * k), r * (.35 + .65 * k) * .7, 1); m.material.opacity = .15 + .55 * k; }); }
   // Ensaio: cada efeito aparece uma vez na tela de carregar e fica guardado, para a luta não engasgar no primeiro golpe
   ensaia() {
-    const o = { x: 0, y: 1, z: 0 }, p = new THREE.Vector3(0, 1, 0), alvo = new THREE.Vector3(1, .5, 0);
+    const o = { x: 0, y: 1, z: 0 }, p = new THREE.Vector3(0, 1, 0);
     this.racha(o, { x: 1, z: 0 }); this.cratera(0, 0, 1, 1); this.roda(0, 0, 2, 1); this.poca(0, 0, 1, 1, .1); this.jato(0, 0, 2, 1); this.sombra(0, 0, 1, 1); if (this.geoPedra.length) this.ergue(p, p, .2, 1, 0, () => 'espera');
     for (const e of this.vivos) { e.t = .5; e.passo(e, .5, 0); e.obj.visible = true; }
     this.guardados = this.vivos.map(e => e.obj); this.vivos = []; const b = this.projetil({ tipo: 'labareda', vx: .1, vy: -.1 }); this.cena.add(b.g); b.g.children[0].scale.setScalar(.3); this.guardados.push(b.g);
