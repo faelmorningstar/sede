@@ -39,7 +39,18 @@ O teste no navegador precisa, uma vez só, de `npm install` e `npx playwright in
 | `testes/`, `ferramentas/` | O que confere o jogo e ajuda a ajustá-lo |
 | `docs/` | [Como mexer no jogo](docs/como-mexer.md) |
 
-<!-- Aqui entram as duas partes do Rafael: "Arquitetura" e "Como a IA foi usada". -->
+## Arquitetura
+Quando o jogador aperta um botão, o `entrada.js` lê o comando e passa para o `regras.js`, que decide se o golpe acerta. Cada golpe tem seu alcance, alguns são limitados, outros são à distância ou saem no pulo, e os golpes à distância se anulam quando se encontram. O 3D ambienta o espaço dos personagens na tela e dá vida aos ataques. As regras ficam separadas dele para eu poder mudar o visual sem quebrar a luta e testar o equilíbrio sem abrir o jogo, já que no início muitos ataques causavam dano demais.
+
+## Como a IA foi usada
+A história e a estética dos personagens são ideias minhas, misturando lendas do folclore brasileiro com cultura pop:
+- **Mula sem cabeça:** inspirada nos monstros digitais de Pokémon e Digimon.
+- **Iara:** inspirada na sereia do episódio "Jibaro", de Love, Death & Robots.
+- **Saci:** nas lendas é um menino. Eu quis mostrá-lo como uma entidade que atravessa o tempo e acumula conhecimento e poder, por isso o corpo forte de lutador.
+- **Boitatá:** os golpes lembram o Orochimaru, dos jogos de Naruto Shippuden do PlayStation 2.
+- **Elecutror:** criação minha, inspirada nos androides de Blade Runner, com vitrais e braços extras. O ar religioso vem da história: a IA evolui e se coloca como uma entidade superior.
+
+A IA (Claude) programou o jogo até aqui, a partir das minhas ideias e com a minha aprovação. Nas próximas etapas, eu também escrevo partes importantes do código.
 
 ## Créditos
 - **Corpo base da Iara:** ["Woman", de joudni (Sketchfab)](https://sketchfab.com/3d-models/woman-bc07f14a40a84236b0a9d4b3bcdb751a), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modificado: músculos, malha, short, cores, pintura própria de ondas, cabelo, conchas, pérolas, esqueleto e animações.
